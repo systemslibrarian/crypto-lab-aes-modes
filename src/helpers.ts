@@ -1,3 +1,4 @@
+import { formatCtrBlock } from './ccm-format';
 /**
  * helpers.ts — Shared teaching helpers
  *
@@ -282,17 +283,17 @@ export function ccmMath(
   tagLen = 16
 ): MathStep[] {
   const blockSize = 16;
-  const nonceHex = hexEncode(nonce).slice(0, 16) + '…';
+  const blockHex = (index: number) => hexEncode(formatCtrBlock(nonce, index));
   const steps: MathStep[] = [
     {
       label: 'Pass 1',
-      expression: `T = CBC-MAC_K(B₀ || AAD || P) (first ${tagLen} bytes)`,
+      expression: `T = first ${tagLen} bytes of CBC-MAC_K(B₀ || formatted AAD || padded plaintext)`,
       note: 'authenticate first',
     },
     {
       label: 'Pass 2',
-      expression: `S₀ = AES_K(${nonceHex}||00); encTag = T ⊕ S₀`,
-      note: 'encrypt the tag with counter 0',
+      expression: `S₀ = AES_K(${blockHex(0)}); encTag = T ⊕ first ${tagLen} bytes of S₀`,
+      note: 'counter block = flags byte || nonce || big-endian counter; block 0 masks the tag',
     },
   ];
   const n = Math.min(Math.ceil(plaintext.length / blockSize), 2);
@@ -301,7 +302,7 @@ export function ccmMath(
     const c = ciphertext.slice(i * blockSize, (i + 1) * blockSize);
     steps.push({
       label: `Block ${i}`,
-      expression: `C${i} = P${i} ⊕ AES_K(${nonceHex}||${(i + 1).toString().padStart(2, '0')}) = ${short(p)} ⊕ ks = ${short(c)}`,
+      expression: `C${i} = P${i} ⊕ AES_K(${blockHex(i + 1)}) = ${short(p)} ⊕ ks = ${short(c)}`,
       note: '',
     });
   }

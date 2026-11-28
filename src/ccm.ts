@@ -10,24 +10,12 @@
  */
 
 import { ecb } from '@noble/ciphers/aes.js';
-import { hexEncode, textToBytes, bytesToText, announceError } from './ui';
+import { hexEncode, textToBytes, announceError } from './ui';
 import { ccmMath, renderMath } from './helpers';
+import { formatCtrBlock, nonceWidth, requireLength } from './ccm-format';
+export { formatCtrBlock } from './ccm-format';
 
 const BLOCK = 16;
-
-function nonceWidth(nonce: Uint8Array): number {
-  if (nonce.length < 7 || nonce.length > 13) {
-    throw new RangeError('CCM requires a 7–13-byte nonce (RFC 3610)');
-  }
-  return 15 - nonce.length;
-}
-
-function requireLength(length: number, q: number): void {
-  if (!Number.isSafeInteger(length) || length < 0 || BigInt(length) >= (1n << BigInt(8 * q))) {
-    const maximum = (1n << BigInt(8 * q)) - 1n;
-    throw new RangeError(`CCM message length must be a nonnegative safe integer of at most ${maximum} bytes for this nonce (RFC 3610)`);
-  }
-}
 
 export function aesBlock(key: Uint8Array, block: Uint8Array): Uint8Array {
   const cipher = ecb(key, { disablePadding: true });
@@ -116,20 +104,6 @@ export function formatAAD(aad: Uint8Array): Uint8Array {
   const padded = new Uint8Array(Math.ceil(encoded.length / BLOCK) * BLOCK);
   padded.set(encoded);
   return padded;
-}
-
-export function formatCtrBlock(nonce: Uint8Array, counter: number): Uint8Array {
-  const q = nonceWidth(nonce);
-  requireLength(counter, q);
-  const a = new Uint8Array(BLOCK);
-  a[0] = q - 1;
-  a.set(nonce, 1);
-  let c = counter;
-  for (let i = BLOCK - 1; i >= BLOCK - q; i--) {
-    a[i] = c % 256;
-    c = Math.floor(c / 256);
-  }
-  return a;
 }
 
 export function computeMac(
@@ -250,7 +224,7 @@ export function mountCCMPanel(): void {
     try {
       const key = crypto.getRandomValues(new Uint8Array(16));
       const nonce = crypto.getRandomValues(new Uint8Array(13));
-      const plaintext = textToBytes(plaintextEl.value || 'CCM for constrained environments.');
+      const plaintext = textToBytes(plaintextEl.value);
       const aad = textToBytes(aadEl.value || '');
       const combined = ccmEncrypt(key, nonce, plaintext, aad, 16);
       const ciphertextOnly = combined.slice(0, combined.length - 16);
@@ -287,7 +261,7 @@ export function mountCCMPanel(): void {
       tamperContent.innerHTML = `<p style="color:var(--danger);">⚠ Unexpected: tampered ciphertext was accepted!</p>`;
     } catch {
       tamperContent.innerHTML = `
-        <p><strong>Tampered ciphertext (flipped bit 0 of byte 0):</strong></p>
+        <p><strong>Tampered ${currentCombined.length === 16 ? 'tag' : 'ciphertext'} (flipped bit 0 of byte 0):</strong></p>
         <div class="hex-output" style="margin:0.5rem 0;" tabindex="0" role="group" aria-label="Tampered ciphertext, hexadecimal">
           <span style="color:var(--danger);font-weight:700">${hexEncode(tampered.slice(0, 1))}</span>${hexEncode(tampered.slice(1))}
         </div>
@@ -295,7 +269,7 @@ export function mountCCMPanel(): void {
           ✓ Decryption REJECTED — CBC-MAC tag verification failed.
         </p>
         <p style="font-size:0.82rem;margin-top:0.4rem;">
-          CCM recomputed the CBC-MAC over the (mangled) decrypted plaintext + AAD and compared with the
+          CCM recomputed the CBC-MAC using the recovered plaintext and AAD and compared it with the
           decrypted tag. They no longer match, so no plaintext is released.
         </p>
       `;
@@ -310,8 +284,8 @@ export function mountCCMPanel(): void {
       decryptOutput.hidden = false;
       decryptOutput.innerHTML = `
         <p><strong>Decrypt with correct key + nonce + AAD:</strong></p>
-        <code class="decrypt-result decrypt-ok">${escapeHtml(bytesToText(pt))}</code>
-        <p class="decrypt-takeaway">✓ Authenticated AND decrypted. CBC-MAC verified before plaintext was released.</p>
+        <code class="decrypt-result decrypt-ok">${escapeHtml(new TextDecoder('utf-8', { ignoreBOM: true }).decode(pt))}</code>
+        <p class="decrypt-takeaway">✓ Authenticated AND decrypted. ${pt.length === 0 ? 'Empty plaintext (0 bytes). ' : ''}CBC-MAC verified before plaintext was released.</p>
       `;
     } catch (e) {
       decryptOutput.hidden = false;
