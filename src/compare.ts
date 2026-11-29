@@ -23,41 +23,49 @@ const PALETTE = [
   '#a855f7', '#0ea5e9', '#84cc16', '#eab308', '#f43f5e',
 ];
 
+export function analyzeGridBlocks(ct: Uint8Array): {
+  blocks: Array<{ hex: string; complete: boolean }>;
+  duplicates: Map<string, number[]>;
+} {
+  const completeLength = ct.length - (ct.length % BLOCK_SIZE);
+  const { blocks: completeBlocks, duplicates } = analyzeBlocks(ct.slice(0, completeLength));
+  const blocks = completeBlocks.map((hex) => ({ hex, complete: true }));
+  if (completeLength < ct.length) {
+    blocks.push({ hex: hexEncode(ct.slice(completeLength)), complete: false });
+  }
+  return { blocks, duplicates };
+}
+
 function renderGrid(container: HTMLElement, ct: Uint8Array): { dupCount: number } {
-  const { blocks, duplicates } = analyzeBlocks(ct.length % BLOCK_SIZE === 0 ? ct : padForGrid(ct));
+  const { blocks, duplicates } = analyzeGridBlocks(ct);
   const colorMap = new Map<string, string>();
   let colorIdx = 0;
-  for (const hex of blocks) {
-    if (!colorMap.has(hex)) {
-      colorMap.set(hex, PALETTE[colorIdx % PALETTE.length]);
+  for (const block of blocks) {
+    const colorKey = `${block.complete ? 'full' : 'partial'}:${block.hex}`;
+    if (!colorMap.has(colorKey)) {
+      colorMap.set(colorKey, PALETTE[colorIdx % PALETTE.length]);
       colorIdx++;
     }
   }
-  blocks.forEach((hex, i) => {
+  blocks.forEach((block, i) => {
     const cell = document.createElement('div');
     cell.className = 'block-cell';
-    cell.style.backgroundColor = colorMap.get(hex)!;
-    cell.textContent = `B${i}`;
-    cell.title = hex.slice(0, 16) + '…';
-    if (duplicates.has(hex)) cell.setAttribute('data-duplicate', 'true');
+    cell.style.backgroundColor = colorMap.get(`${block.complete ? 'full' : 'partial'}:${block.hex}`)!;
+    cell.textContent = block.complete ? `B${i}` : `B${i} partial`;
+    cell.title = block.complete ? block.hex.slice(0, 16) + '…' : `${block.hex} (partial block)`;
+    if (block.complete && duplicates.has(block.hex)) cell.setAttribute('data-duplicate', 'true');
     container.appendChild(cell);
   });
+  const partialCount = blocks.filter((block) => !block.complete).length;
   container.setAttribute('role', 'img');
   container.setAttribute(
     'aria-label',
     duplicates.size === 0
-      ? `${blocks.length} ciphertext blocks, all different.`
-      : `${blocks.length} ciphertext blocks, with ${duplicates.size} group` +
+      ? `${blocks.length} ciphertext chunk${blocks.length === 1 ? '' : 's'}${partialCount ? ', including one partial block' : ''}; no repeated complete blocks.`
+      : `${blocks.length} ciphertext chunks, with ${duplicates.size} group` +
         `${duplicates.size === 1 ? '' : 's'} of repeats — structure leaked.`
   );
   return { dupCount: duplicates.size };
-}
-
-function padForGrid(ct: Uint8Array): Uint8Array {
-  const n = Math.ceil(ct.length / BLOCK_SIZE) * BLOCK_SIZE;
-  const out = new Uint8Array(n);
-  out.set(ct);
-  return out;
 }
 
 interface ModeCard {

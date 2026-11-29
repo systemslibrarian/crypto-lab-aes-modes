@@ -65,6 +65,7 @@ test('GCM rejects a tampered ciphertext', async ({ page }) => {
   await page.goto('.');
   await openTab(page, 'gcm');
 
+  await page.locator('#gcm-plaintext').fill('x');
   await page.locator('#gcm-encrypt-btn').click();
   await expect(page.locator('#gcm-ciphertext')).not.toBeEmpty();
 
@@ -72,6 +73,37 @@ test('GCM rejects a tampered ciphertext', async ({ page }) => {
   const out = page.locator('#gcm-tamper-content');
   await expect(out).toContainText(/REJECTED/i);
   await expect(out).not.toContainText(/Unexpected/i);
+});
+
+test('GCM preserves empty plaintext and counts the complete GHASH input', async ({ page }) => {
+  await page.goto('.');
+  await openTab(page, 'gcm');
+  await page.locator('#gcm-tag-length').selectOption('96');
+
+  await page.locator('#gcm-plaintext').fill('');
+  await page.locator('#gcm-aad').fill('');
+  await page.locator('#gcm-encrypt-btn').click();
+  await expect(page.locator('#gcm-ciphertext')).toBeEmpty();
+  await expect(page.locator('#gcm-tag')).toContainText('n = 1 GHASH input block(s)');
+
+  await page.locator('#gcm-plaintext').fill('x');
+  await page.locator('#gcm-encrypt-btn').click();
+  await expect(page.locator('#gcm-ciphertext')).toHaveText(/^[0-9a-f]{2}$/u);
+  await expect(page.locator('#gcm-tag')).toContainText('n = 2 GHASH input block(s)');
+
+  await page.locator('#gcm-plaintext').fill('x'.repeat(16));
+  await page.locator('#gcm-aad').fill('a'.repeat(16));
+  await page.locator('#gcm-encrypt-btn').click();
+  await expect(page.locator('#gcm-tag')).toContainText('n = 3 GHASH input block(s)');
+});
+
+test('legacy CBC guidance states every Encrypt-then-MAC condition', async ({ page }) => {
+  await page.goto('.');
+  await openTab(page, 'cbc');
+  const panel = (await page.locator('#panel-cbc').innerText()).replace(/\s+/gu, ' ');
+  expect(panel).toContain('independent AES and HMAC keys');
+  expect(panel).toContain('authenticate the IV and ciphertext');
+  expect(panel).toContain('verify the MAC before decryption or padding handling');
 });
 
 test('forbidden attack: nonce reuse lets WebCrypto accept a forged ciphertext', async ({

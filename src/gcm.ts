@@ -55,6 +55,14 @@ export async function gcmDecrypt(
   return new Uint8Array(pt);
 }
 
+/**
+ * SP 800-38D §7.1 hashes padded AAD, padded ciphertext, and one final
+ * 128-bit block containing their two 64-bit lengths.
+ */
+export function ghashInputBlockCount(aadBytes: number, ciphertextBytes: number): number {
+  return Math.ceil(aadBytes / 16) + Math.ceil(ciphertextBytes / 16) + 1;
+}
+
 function escapeHtml(s: string): string {
   const div = document.createElement('div');
   div.textContent = s;
@@ -99,7 +107,10 @@ export function mountGCMPanel(): void {
       const keyHex = await exportKeyHex(currentKey);
       keyOut.textContent = keyHex;
       nonceOut.textContent = hexEncode(currentNonce);
-      const plain = textToBytes(plaintextEl.value || 'GCM provides authenticated encryption.');
+      // Empty plaintext is a valid AEAD input. Do not silently replace it with
+      // a sample message: the displayed ciphertext must describe what the
+      // learner actually entered.
+      const plain = textToBytes(plaintextEl.value);
       currentPlaintext = plain;
       currentAAD = textToBytes(aadEl.value || '');
       const { ciphertext, tag, combined } = await gcmEncrypt(
@@ -117,14 +128,14 @@ export function mountGCMPanel(): void {
       if (currentTagLength < 128) {
         // Do NOT print "~2^t attempts". NIST SP 800-38D Appendix B is explicit
         // that GCM does WORSE than the generic 1/2^t bound: a targeted forgery
-        // succeeds with probability approximately n/2^t, where n is the number
-        // of blocks of ciphertext + AAD, and each success leaks the hash
-        // subkey H, making later forgeries easier still.
-        const blocks =
-          Math.ceil(ciphertext.length / 16) + Math.ceil(currentAAD.length / 16);
+        // succeeds with probability approximately n/2^t, where n counts the
+        // complete GHASH encoding: padded AAD, padded ciphertext, and its final
+        // 128-bit lengths block. Each success leaks the hash subkey H, making
+        // later forgeries easier still.
+        const blocks = ghashInputBlockCount(currentAAD.length, ciphertext.length);
         tagOut.textContent +=
           ` ⚠ ${currentTagLength}-bit tag: a targeted forgery succeeds with probability` +
-          ` ~n/2^${currentTagLength}, n = ${blocks} block(s) of ciphertext+AAD — not 2^-${currentTagLength}`;
+          ` ~n/2^${currentTagLength}, n = ${blocks} GHASH input block(s), including the final length block — not 2^-${currentTagLength}`;
       }
       renderMath(mathRows, gcmMath(currentNonce, plain, ciphertext, tag));
       mathBox.hidden = false;
@@ -167,7 +178,8 @@ export function mountGCMPanel(): void {
             guess is correct with probability 2<sup>−${currentTagLength}</sup>, but GCM does not hold that line.
             NIST states that "an adversary can choose tags that increase this probability, proportional to the
             total length of the ciphertext and AAD": a targeted forgery succeeds with probability approximately
-            <em>n</em>/2<sup>${currentTagLength}</sup> for an <em>n</em>-block input, and every success leaks
+            <em>n</em>/2<sup>${currentTagLength}</sup> for the complete <em>n</em>-block GHASH input, including
+            its final length block, and every success leaks
             information about the GHASH subkey H, so later forgeries get easier. That is why SP 800-38D confines
             32- and 64-bit tags to Appendix C, with hard caps on message length and invocation count. Use 128-bit tags.
           </p>` : ''}
