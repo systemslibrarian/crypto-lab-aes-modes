@@ -5,7 +5,7 @@
 import {
   hexEncode,
   textToBytes,
-  bytesToText,
+  plaintextBytesToText,
   announceError,
   aesEncrypt,
   aesDecrypt,
@@ -198,7 +198,7 @@ export function mountGCMPanel(): void {
       decryptOutput.hidden = false;
       decryptOutput.innerHTML = `
         <p><strong>Decrypt with correct key + nonce + AAD:</strong></p>
-        <code class="decrypt-result decrypt-ok">${escapeHtml(bytesToText(pt))}</code>
+        <code class="decrypt-result decrypt-ok">${escapeHtml(plaintextBytesToText(pt))}</code>
         <p class="decrypt-takeaway">✓ Plaintext recovered AND authenticated. The tag matched.</p>
       `;
     } catch (e) {

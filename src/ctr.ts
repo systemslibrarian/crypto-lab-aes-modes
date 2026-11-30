@@ -6,6 +6,7 @@ import {
   hexEncode,
   textToBytes,
   bytesToText,
+  plaintextBytesToText,
   announceError,
   aesEncrypt,
   aesDecrypt,
@@ -139,7 +140,7 @@ export function mountCTRPanel(): void {
       const keyHex = await exportKeyHex(currentKey);
       keyOut.textContent = keyHex;
       counterOut.textContent = hexEncode(currentCounter);
-      const plain = textToBytes(pt1El.value || 'AES-CTR encrypts by XORing with a keystream.');
+      const plain = textToBytes(pt1El.value);
       currentPlaintext = plain;
       const ct = await ctrEncrypt(currentKey, currentCounter, plain);
       currentCiphertext = ct;
@@ -208,7 +209,7 @@ export function mountCTRPanel(): void {
       decryptOutput.hidden = false;
       decryptOutput.innerHTML = `
         <p><strong>Decrypt with correct key + counter:</strong></p>
-        <code class="decrypt-result decrypt-ok">${escapeHtml(bytesToText(pt))}</code>
+        <code class="decrypt-result decrypt-ok">${escapeHtml(plaintextBytesToText(pt))}</code>
         <p class="decrypt-takeaway">✓ Plaintext recovered. CTR decrypt is just encrypt re-run — same keystream, XOR cancels out.</p>
       `;
     } catch (e) {

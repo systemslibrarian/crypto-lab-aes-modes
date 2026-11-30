@@ -91,7 +91,7 @@
     .cl-btn,.cl-icon{min-width:44px}
   }
 </style>
-<a class="cl-skip-link" href="#app">Skip to content</a>
+<a class="cl-skip-link" href="#main-content">Skip to content</a>
 <header class="cl-topbar" role="banner" aria-label="Crypto Lab">
   <a class="cl-brand" href="https://crypto-lab.systemslibrarian.dev/">
     <span class="cl-badge">CL</span>
@@ -157,7 +157,7 @@
     </aside>
   </header>
 
-  <main id="main-content">
+  <main id="main-content" tabindex="-1">
     <!-- Why This Matters -->
     <section class="why-matters" aria-labelledby="why-heading">
       <h2 id="why-heading">Why This Matters</h2>
@@ -359,7 +359,7 @@
         <div class="input-group">
           <label for="cbc-plaintext">Plaintext</label>
           <textarea id="cbc-plaintext" rows="3" placeholder="Enter plaintext…" aria-describedby="cbc-plaintext-hint"></textarea>
-          <span id="cbc-plaintext-hint" class="hint">Any text. We'll show block chaining and vulnerability demos.</span>
+          <span id="cbc-plaintext-hint" class="hint">Empty plaintext is valid. CBC encrypts one full padding block in that case.</span>
         </div>
         <div class="input-row">
           <div class="input-group">
@@ -482,7 +482,8 @@
       <div class="demo-controls">
         <div class="input-group">
           <label for="ctr-plaintext">Plaintext Message 1</label>
-          <textarea id="ctr-plaintext" rows="2" placeholder="First message…"></textarea>
+          <textarea id="ctr-plaintext" rows="2" placeholder="First message…" aria-describedby="ctr-plaintext-hint"></textarea>
+          <span id="ctr-plaintext-hint" class="hint">Empty plaintext is valid. CTR produces zero ciphertext bytes in that case.</span>
         </div>
         <div class="input-group">
           <label for="ctr-plaintext2">Plaintext Message 2 <span class="hint-inline">(for nonce reuse demo)</span></label>

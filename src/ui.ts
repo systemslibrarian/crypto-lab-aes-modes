@@ -26,6 +26,7 @@ export function hexDecode(hex: string): Uint8Array {
 
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
+const plaintextDecoder = new TextDecoder('utf-8', { ignoreBOM: true });
 
 export function textToBytes(text: string): Uint8Array {
   return encoder.encode(text);
@@ -33,6 +34,11 @@ export function textToBytes(text: string): Uint8Array {
 
 export function bytesToText(bytes: Uint8Array): string {
   return decoder.decode(bytes);
+}
+
+/** Preserve a leading U+FEFF when it was entered as part of the message. */
+export function plaintextBytesToText(bytes: Uint8Array): string {
+  return plaintextDecoder.decode(bytes);
 }
 
 // ─── BufferSource helper (TS 5.7+ compat) ───
@@ -90,7 +96,7 @@ export function initTabs(): void {
   const tabs = document.querySelectorAll<HTMLButtonElement>('[role="tab"]');
   const panels = document.querySelectorAll<HTMLElement>('[role="tabpanel"]');
 
-  function activateTab(tab: HTMLButtonElement): void {
+  function activateTab(tab: HTMLButtonElement, moveFocus = true): void {
     // Deactivate all
     tabs.forEach(t => {
       t.setAttribute('aria-selected', 'false');
@@ -109,7 +115,7 @@ export function initTabs(): void {
       if (panel) panel.hidden = false;
     }
 
-    tab.focus();
+    if (moveFocus) tab.focus();
   }
 
   tabs.forEach(tab => {
@@ -142,6 +148,6 @@ export function initTabs(): void {
 
   // Initialize: first tab active
   if (tabs.length > 0) {
-    activateTab(tabs[0]);
+    activateTab(tabs[0], false);
   }
 }

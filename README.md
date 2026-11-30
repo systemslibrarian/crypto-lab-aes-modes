@@ -43,6 +43,11 @@ EFAIL (USENIX Security 2018, §§3.2, 5.3.1) exploited CFB malleability where em
 
 ## Correctness & Tests
 
+The ordinary CBC, CTR and GCM panels encrypt the text actually in the field.
+An empty message produces one padding block in CBC, zero ciphertext bytes in
+CTR, and zero ciphertext bytes plus an authentication tag in GCM. Correct
+decryption preserves a leading U+FEFF if it was entered as part of the text.
+
 Four NIST ciphertext vectors (CFB128/CFB8 × AES128/AES256) from [AES_CFB.pdf](https://csrc.nist.gov/CSRC/media/Projects/Cryptographic-Standards-and-Guidelines/documents/examples/AES_CFB.pdf), plus the AES outputs derived by XOR from those vectors, are tested through WebCrypto. `src/cfb.test.ts` independently compares CFB128 with noble and CFB8 with a test-local ECB chain, covers lengths 0–200, error propagation, IV reuse and 2,000 seeded keys for the zero-IV property. `e2e/claims.spec.ts` re-derives the visible chain with AES-CTR and checks the negative fixture and 320px accessibility.
 
 OFB is a confidentiality-only stream mode. Its new tab counts logical AES block evaluations for precomputation and random access, demonstrates IV reuse and exact bit changes, and contrasts its unpadded length with CBC. Random access starts from the IV without cached keystream. The counts exclude the discarded padding block that the WebCrypto CBC wrapper also encrypts, so they are not an implementation-work or timing benchmark (see [WebCrypto AES-CBC encryption](https://www.w3.org/TR/2017/REC-WebCryptoAPI-20170126/#aes-cbc-operations)). The key and IV are exposed only for this teaching demonstration.

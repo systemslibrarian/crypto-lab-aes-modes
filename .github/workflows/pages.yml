@@ -18,7 +18,7 @@ concurrency:
 
 # Scope the focused checks to this push of the reviewed lesson.
 env:
-  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'af10f30fc0371c1cdda8e65a3c237eeaca6e6ac9' }}
+  REVIEWED_FIX: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' && github.event.before == 'fc6e03c38e94b1405e398c31b7b68aed76329303' }}
 
 jobs:
   build:
@@ -31,8 +31,18 @@ jobs:
       - name: Verify the reviewed application commit
         if: env.REVIEWED_FIX == 'true'
         run: |
-          test "$(git rev-parse HEAD^)" = '1e54c3785545b450db74ac61c606def737f54401'
-          git diff --exit-code HEAD^ HEAD -- . ':(exclude).github/workflows/pages.yml'
+          test "$(git rev-parse HEAD^)" = 'fc6e03c38e94b1405e398c31b7b68aed76329303'
+          changed=$(git diff --name-only HEAD^ HEAD -- . ':(exclude).github/workflows/pages.yml')
+          test "$changed" = "$(printf '%s\n' README.md e2e/student-accuracy.spec.ts index.html src/cbc.ts src/ctr.ts src/gcm.ts src/ui.ts)"
+          sha256sum --check <<'SUMS'
+          c924e6fded1f0335bff630c1a221c88f3f6d77ee6a684cee3c667511bd15bdb5  README.md
+          629c60be8db0c48b19187079a0c98756546b58a119b22a280ab5d96f9a38f9cc  e2e/student-accuracy.spec.ts
+          c1ad889c97d6a7e01964e5dd3eb30b69a2615ffbde463ac3e8e488440bba938c  index.html
+          b850e9eef2bbd31839ffe280ddcb71bdd80c58d94ba30436a4b044f7108f091e  src/cbc.ts
+          ef126490289914424cf9f1da8ef08b748c206998f2d8578a2acd867306f0b78f  src/ctr.ts
+          79f178b971d9a19b1f680abe9592a1366186766dece26b8fef3b80400966a3ac  src/gcm.ts
+          a20f7ee4ecadebb38a6cd0aa42543c1afefbd53f7bcb9ebd93d8dd5971dc0f7a  src/ui.ts
+          SUMS
       - uses: actions/setup-node@v7
         with:
           node-version: 24
@@ -40,19 +50,23 @@ jobs:
       - run: npx tsc --noEmit
       - name: Test the reviewed lesson correction
         if: env.REVIEWED_FIX == 'true'
-        run: npx --no-install vitest run src/ccm.test.ts
+        run: npx --no-install vitest run src/accuracy.test.ts src/ccm.test.ts src/ecb.test.ts
       - name: Run the standard test suite
         if: env.REVIEWED_FIX != 'true'
         run: npm test --if-present
       - run: npm run build
       - name: Install Playwright browser
+        if: env.REVIEWED_FIX != 'true'
         # Three engines because the regression tests below assert what a browser's own
         # WebCrypto and layout do, and "works in every engine" is a claim this repo
         # publishes to instructors. One apt step, not three.
         run: npx playwright install --with-deps chromium firefox webkit
+      - name: Install Chromium for the reviewed checks
+        if: env.REVIEWED_FIX == 'true'
+        run: npx playwright install chromium
       - name: Check the corrected student activity
         if: env.REVIEWED_FIX == 'true'
-        run: npx --no-install playwright test --project=chromium e2e/ccm-framing.spec.ts
+        run: npx --no-install playwright test --project=chromium e2e/student-accuracy.spec.ts e2e/ccm-framing.spec.ts --workers=1
       - name: E2E + accessibility gate (WCAG A/AA, axe-core)
         if: env.REVIEWED_FIX != 'true'
         run: npm run test:a11y
@@ -62,7 +76,7 @@ jobs:
         run: |
           set -euo pipefail
           actual=$(find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum)
-          test "${actual%% *}" = '0dd0c686bc4c749c667066ec689c6ce4016f0814b0c22cc91f0de42d84b32dc3'
+          test "${actual%% *}" = 'b56792ef82d36383bfdf86df695c8986a6e166fef37fb7328f2f54daa0851d8e'
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

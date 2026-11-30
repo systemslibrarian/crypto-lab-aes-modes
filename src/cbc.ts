@@ -7,6 +7,7 @@ import {
   hexDecode,
   textToBytes,
   bytesToText,
+  plaintextBytesToText,
   pkcs7Pad,
   announceError,
   aesEncrypt,
@@ -125,7 +126,7 @@ export function mountCBCPanel(): void {
       } else {
         iv = crypto.getRandomValues(new Uint8Array(16));
       }
-      const plaintext = textToBytes(plaintextEl.value || 'Hello, AES-CBC!');
+      const plaintext = textToBytes(plaintextEl.value);
       const paddedPlaintext = pkcs7Pad(plaintext, BLOCK_SIZE);
       const ciphertext = await cbcEncrypt(key, iv, plaintext);
       const ivHex = hexEncode(iv);
@@ -260,7 +261,7 @@ export function mountCBCPanel(): void {
       decryptOutput.hidden = false;
       decryptOutput.innerHTML = `
         <p><strong>Decrypt with correct key + correct IV:</strong></p>
-        <code class="decrypt-result decrypt-ok">${escapeHtml(bytesToText(pt))}</code>
+        <code class="decrypt-result decrypt-ok">${escapeHtml(plaintextBytesToText(pt))}</code>
         <p class="decrypt-takeaway">✓ Plaintext recovered exactly.</p>
       `;
     } catch (e) {
