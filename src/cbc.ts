@@ -20,6 +20,8 @@ const BLOCK_SIZE = 16;
 export interface CBCResult {
   key: CryptoKey;
   iv: Uint8Array;
+  /** The exact bytes that were encrypted, so the IV-reuse demo can repeat them. */
+  plaintext: Uint8Array;
   paddedPlaintext: Uint8Array;
   ciphertext: Uint8Array;
   keyHex: string;
@@ -137,7 +139,7 @@ export function mountCBCPanel(): void {
       renderChainViz(chainBlocks, ciphertext, iv);
       renderMath(mathRows, cbcMath(paddedPlaintext, iv, ciphertext));
       mathBox.hidden = false;
-      lastResult = { key, iv, paddedPlaintext, ciphertext, keyHex, ivHex, ciphertextHex };
+      lastResult = { key, iv, plaintext, paddedPlaintext, ciphertext, keyHex, ivHex, ciphertextHex };
       ivReuseBtn.disabled = false;
       bitflipBtn.disabled = false;
       vulnOutput.hidden = true;
@@ -151,8 +153,13 @@ export function mountCBCPanel(): void {
   ivReuseBtn.addEventListener('click', async () => {
     if (!lastResult) return;
     try {
-      const { key, iv } = lastResult;
-      const plaintext = textToBytes(plaintextEl.value || 'Hello, AES-CBC!');
+      // The EXACT bytes the first encryption used, not a re-read of the field.
+      // This half of the lesson claims "same plaintext + same IV + same key",
+      // and it has to be true by construction: when the fallback below was
+      // `plaintextEl.value || 'Hello, AES-CBC!'` and the field was empty, the
+      // first encryption took "" while this one took the fallback, so the
+      // exhibit printed "Different ciphertexts" and inverted its own point.
+      const { key, iv, plaintext } = lastResult;
       const ct2 = await cbcEncrypt(key, iv, plaintext);
       const ct2Hex = hexEncode(ct2);
       vulnOutput.hidden = false;
