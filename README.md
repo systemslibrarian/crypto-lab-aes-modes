@@ -33,7 +33,20 @@ The shared workspace supports a single stepped game, a preset batch, an optional
 
 See the **[worksheet and game contract](docs/attack-challenge.md)** for the probability derivation, the distinction between the two empirical advantage calculations, failure examples, and suggested hand-in questions. This first challenge covers ECB only; the other mode tabs remain visual experiments.
 
-The editor, isolated execution runtime, batch accounting, and presentation come from the canonical root package `crypto-lab-hidden-bit`, pinned to public commit [`f5b595746824a4528d687e3b0a01195f96e2f08b`](https://github.com/systemslibrarian/crypto-lab-hidden-bit/commit/f5b595746824a4528d687e3b0a01195f96e2f08b). This lab owns the AES challenger and its independent tests. See [the shared package contract](https://github.com/systemslibrarian/crypto-lab-hidden-bit/blob/f5b595746824a4528d687e3b0a01195f96e2f08b/docs/shared-package.md) for the supported imports and upgrade process.
+The editor, isolated execution runtime, batch accounting, and presentation come from the canonical root package `crypto-lab-hidden-bit`, pinned to public commit [`3e8d83cefb86f63d8526b5fd3c25f6b37a2acde6`](https://github.com/systemslibrarian/crypto-lab-hidden-bit/commit/3e8d83cefb86f63d8526b5fd3c25f6b37a2acde6). This lab owns the AES challenger and its independent tests. See [the shared package contract](https://github.com/systemslibrarian/crypto-lab-hidden-bit/blob/3e8d83cefb86f63d8526b5fd3c25f6b37a2acde6/docs/shared-package.md) for the supported imports and upgrade process.
+
+### Shared runner updates require review
+
+The full Git commit is a reviewed dependency pin. As checked on 7 December 2026, Dependabot's [npm/Yarn Git updater](https://github.com/dependabot/dependabot-core/blob/main/npm_and_yarn/lib/dependabot/npm_and_yarn/update_checker.rb) supports Git dependencies but keeps the current SHA for a pinned non-version ref; its [Git commit checker](https://github.com/dependabot/dependabot-core/blob/main/common/lib/dependabot/git_commit_checker.rb) recognizes commit pins. That current implementation behavior is separate from this repository's policy: updates to the shared execution and scoring package always require deliberate review.
+
+`.github/dependabot.yml` explicitly ignores **all updates** to `crypto-lab-hidden-bit`, without a version range or update-type restriction. GitHub's [configuration guidance](https://docs.github.com/en/code-security/how-tos/secure-your-supply-chain/manage-your-dependency-security/controlling-dependencies-updated#ignoring-specific-versions-or-ranges-of-versions) documents this form. Excluding a dependency from a group alone would still allow individual update PRs. The auto-merge workflow additionally compares the shared runner's manifest and lockfile pin data between the PR base and head, so an existing or grouped PR that changes it is left for manual review.
+
+For an intentional upgrade:
+
+1. Review the shared runtime, scoring, and presentation changes and select a tested public **40-character commit SHA**. Do not replace it with a branch or floating tag.
+2. Install that exact root-package revision and update the lockfile. Confirm the manifest, root lock dependency, and installed package's `resolved` URL all retain the full HTTPS Git URL and the same SHA; retain the integrity value computed by npm.
+3. Run `npm ci`, `npm test`, `npm run build`, `npm run test:a11y`, and `npm run test:mutations:attack`. Inspect the resulting changes and mutation evidence.
+4. Release through the ordinary gated Pages workflow, then verify the deployed challenge and asset hashes. A green automatic dependency PR alone does not authorize a new runner pin.
 
 ## What Can Go Wrong
 
@@ -80,6 +93,8 @@ npm run test:mutations:attack  # independent Attack Challenge checker faults
 The Attack Challenge's actual adapter is compared with independent Node AES-ECB for every allowed block count, and with an exact AES known-answer vector in the browser. Deterministic fixtures cover all four bit/guess pairs, fresh keys and bits, fresh random responses, equal cryptographic work in both worlds, invalid inputs, the query cap, copied transcripts, and the correct and inverted attacks. Browser checks also exercise selective abstention, session history, JSON export, tab links, and keyboard navigation. The accessibility walk drives the editor, worked answer, transcripts, completed and repeated batches, retired results, invalid inputs, and stopped execution at desktop and phone width.
 
 The required mutation gate changes the actual challenger, including its scorer, key lifecycle, random branch, query bounds, byte validation, and sticky failure state. Each mutation must build, fail its own named assertion, restore the exact original source, and pass that assertion again. Build failures and test timeouts do not count as killed mutations. Evidence is written to `test-results/attack-challenger-mutations.json` and uploaded by the ordinary gated Pages workflow.
+
+The null control injects fresh uniform output at the AES primitive only in tests, while exercising the actual game code. One oracle-only probing program runs in both worlds and compares response constructors and types, lengths, buffer lengths, offsets, and own keys. It also compares the exact error class and message for each invalid input and the ninth query, including subsequent sticky refusals. Two challenger mutations deliberately expose a plain array only in the random world or a world-dependent validation error; their named tests must detect those representation leaks. These checks establish the tested observable contract, not a browser timing-security claim.
 
 The padding oracle is tested with short, full-block, and multi-block messages in
 Chromium, Firefox, and WebKit. It rejects a decrypt response that removes zero

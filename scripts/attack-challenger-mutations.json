@@ -187,6 +187,38 @@
           "replace": "if (failure && false) throw failure;"
         }
       ]
+    },
+    {
+      "id": "random-world-plain-array",
+      "description": "Expose a plain Array only for random-world responses, revealing the bit through its representation.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/attack-challenge/null-control.test.ts",
+        "title": "null control exposes identical response types lengths buffers offsets and own keys in both worlds"
+      },
+      "patches": [
+        {
+          "file": "src/attack-challenge/game.ts",
+          "find": "return output.slice();",
+          "replace": "return bit === 0 ? Array.from(output) as unknown as Uint8Array : output.slice();"
+        }
+      ]
+    },
+    {
+      "id": "world-dependent-error",
+      "description": "Expose a different error class and message when validation fails in the random world.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/attack-challenge/null-control.test.ts",
+        "title": "null control exposes identical exact invalid-input and ninth-query error types and messages in both worlds"
+      },
+      "patches": [
+        {
+          "file": "src/attack-challenge/game.ts",
+          "find": "} catch (cause) { throw fail(cause); }",
+          "replace": "} catch (cause) { throw fail(bit === 0 ? new TypeError('Random-world validation failed.') : cause); }"
+        }
+      ]
     }
   ]
 }

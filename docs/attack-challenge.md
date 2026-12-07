@@ -104,12 +104,14 @@ Include:
 
 ## Implementation and verification
 
-The shared editor, runtime, batch controller, and presentation are imported from the canonical `crypto-lab-hidden-bit/experiments` package and its stylesheet at a pinned public commit. The AES challenger remains in this repository, in `src/attack-challenge/game.ts`. The package's source and installation contract are documented [in Hidden Bit](https://github.com/systemslibrarian/crypto-lab-hidden-bit/blob/f5b595746824a4528d687e3b0a01195f96e2f08b/docs/shared-package.md).
+The shared editor, runtime, batch controller, and presentation are imported from the canonical `crypto-lab-hidden-bit/experiments` package and its stylesheet at a pinned public commit. The AES challenger remains in this repository, in `src/attack-challenge/game.ts`. The package's source and installation contract are documented [in Hidden Bit](https://github.com/systemslibrarian/crypto-lab-hidden-bit/blob/3e8d83cefb86f63d8526b5fd3c25f6b37a2acde6/docs/shared-package.md).
 
 The adapter is checked against independent Node AES-ECB for all allowed block counts, and an exact AES vector is checked through the production browser UI. Deterministic schedules exercise both worlds and all four committed guess/bit pairs. Required challenger mutations deliberately invert scoring, reuse keys or random replies, skip branch work, append an extra block, loosen bounds, or forget earlier errors. A mutation is killed only when it builds and its own named assertion fails, followed by exact restoration and the same assertion passing again.
+
+The test-only null control replaces the AES block primitive with fresh uniform output, leaving the actual game and response path in place. The same oracle-only probe then compares both worlds' response constructors, types, lengths, backing-buffer lengths, byte offsets, and own keys. A second probe checks the exact error type and message for every tested invalid input and the ninth query. These checks catch accidental world labels carried by representation or error handling even when the bytes themselves are uniformly random. Two source mutations introduce precisely those faults and must fail their named assertions. This is a check of the tested observable contract, not a browser timing-security claim.
 
 This first challenge implements one fixed AES-ECB exercise. Authoring arbitrary instructor constructions and adding challenges for the other modes are separate extensions.
 
 ## Recorded challenger checks
 
-[The eleven-mutation evidence](evidence/attack-challenger-mutations.json) records each named test and actual failing assertion, successful mutant builds, exact source restoration, and passing restored tests. Ordinary CI repeats the sweep before deployment and retains its new evidence.
+[The challenger mutation evidence](evidence/attack-challenger-mutations.json) records each named test and actual failing assertion, successful mutant builds, exact source restoration, and passing restored tests. Ordinary CI repeats the sweep before deployment and retains its new evidence.

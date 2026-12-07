@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-07T15:53:47.231Z",
+  "generatedAt": "2026-12-07T16:18:45.532Z",
   "selected": [
     "inverted-checker",
     "fixed-world",
@@ -12,7 +12,9 @@
     "padded-output",
     "ninth-query-accepted",
     "byte-overflow-accepted",
-    "caught-violation-scores"
+    "caught-violation-scores",
+    "random-world-plain-array",
+    "world-dependent-error"
   ],
   "allKilled": true,
   "records": [
@@ -355,6 +357,66 @@
         }
       ],
       "assertionFailure": "AssertionError: catching a refused query cannot produce a scored guess: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2004:114)\n    at Proxy.<anonymous> (file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/chai/index.js:1737:25)\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/src/attack-challenge/game.test.ts:122:98\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "id": "random-world-plain-array",
+      "description": "Expose a plain Array only for random-world responses, revealing the bit through its representation.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/attack-challenge/null-control.test.ts",
+        "title": "null control exposes identical response types lengths buffers offsets and own keys in both worlds"
+      },
+      "baselinePassed": true,
+      "mutantBuilt": true,
+      "killed": true,
+      "restoredPassed": true,
+      "retries": 0,
+      "freshBrowserServer": false,
+      "sourceHashes": {
+        "src/attack-challenge/game.ts": {
+          "before": "85adc526de3feee27891cc47e70faae512543f436b1d0f60390ee1dbac28a478",
+          "mutated": "2ef0b9b6f983c88b6c988c43ef63f969353a3d08beb76dd8a31a05187b2709ab",
+          "restored": "85adc526de3feee27891cc47e70faae512543f436b1d0f60390ee1dbac28a478"
+        }
+      },
+      "patches": [
+        {
+          "file": "src/attack-challenge/game.ts",
+          "find": "return output.slice();",
+          "replace": "return bit === 0 ? Array.from(output) as unknown as Uint8Array : output.slice();"
+        }
+      ],
+      "assertionFailure": "AssertionError: the same probing program must observe the same response metadata: expected [ { …(11) }, { …(11) }, …(6) ] to deeply equal [ { …(11) }, { …(11) }, …(6) ]\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/src/attack-challenge/null-control.test.ts:88:88\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "id": "world-dependent-error",
+      "description": "Expose a different error class and message when validation fails in the random world.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/attack-challenge/null-control.test.ts",
+        "title": "null control exposes identical exact invalid-input and ninth-query error types and messages in both worlds"
+      },
+      "baselinePassed": true,
+      "mutantBuilt": true,
+      "killed": true,
+      "restoredPassed": true,
+      "retries": 0,
+      "freshBrowserServer": false,
+      "sourceHashes": {
+        "src/attack-challenge/game.ts": {
+          "before": "85adc526de3feee27891cc47e70faae512543f436b1d0f60390ee1dbac28a478",
+          "mutated": "fef077979ad69dad9298c4fc16667b7075c9bb92d40dd4f3246f18a2224ac044",
+          "restored": "85adc526de3feee27891cc47e70faae512543f436b1d0f60390ee1dbac28a478"
+        }
+      },
+      "patches": [
+        {
+          "file": "src/attack-challenge/game.ts",
+          "find": "} catch (cause) { throw fail(cause); }",
+          "replace": "} catch (cause) { throw fail(bit === 0 ? new TypeError('Random-world validation failed.') : cause); }"
+        }
+      ],
+      "assertionFailure": "AssertionError: wrong input type 0: the same program must observe the same refusal: expected { …(2) } to deeply equal { …(2) }\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/src/attack-challenge/null-control.test.ts:130:86\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
     }
   ]
 }

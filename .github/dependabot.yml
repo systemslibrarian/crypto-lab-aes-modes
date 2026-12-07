@@ -20,6 +20,11 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    # The shared execution and scoring package advances only after an explicit
+    # review of a public full-SHA release. Omit versions/update-types to ignore
+    # every update, including a dependency that would otherwise join a group.
+    ignore:
+      - dependency-name: "crypto-lab-hidden-bit"
     groups:
       npm-minor-and-patch:
         patterns:
