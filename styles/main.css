@@ -1605,3 +1605,31 @@ body {
 .cfb-strip{display:flex;flex-wrap:wrap;gap:.25rem;margin:.75rem 0}.cfb-strip strong{width:100%}.cfb-strip span{font-family:monospace;border:1px solid var(--border-strong);padding:.2rem}.cfb-strip [data-changed="true"]{color:var(--danger);border-width:2px}
 #panel-cfb output{display:block;overflow-wrap:anywhere;font-family:monospace}#panel-cfb h4{margin-top:1rem}#panel-cfb details.predict-prompt{display:block}#panel-cfb summary{cursor:pointer;text-decoration:underline}
 @media(max-width:640px){.cfb-chain{grid-template-columns:1fr}}
+
+/* The canonical student component uses this lab's palette and typography. */
+#attack-challenge {
+  --student-bg: var(--bg);
+  --student-bg-raised: var(--bg-card);
+  --student-surface: var(--bg-card);
+  --student-surface-2: var(--bg-input);
+  --student-surface-3: var(--code-bg);
+  --student-text: var(--text);
+  --student-text-dim: var(--text);
+  --student-text-muted: var(--text-muted);
+  --student-border: var(--border-strong);
+  --student-border-strong: var(--border-strong);
+  --student-accent: var(--accent);
+  --student-accent-hover: var(--accent-hover);
+  --student-accent-ink: #ffffff;
+  --student-neutral: var(--text-muted);
+  --student-neutral-bg: var(--bg-card);
+  --student-alarm: var(--danger);
+  --student-alarm-bg: var(--danger-bg);
+  --student-alarm-ink: var(--text);
+  --student-warning: var(--warning);
+  --student-warning-bg: var(--warning-bg);
+  --student-mono: var(--font-mono);
+  --student-display: var(--font-sans);
+  scroll-margin-top: 90px;
+}
+[data-theme="dark"] #attack-challenge { --student-accent-ink: #0f172a; }

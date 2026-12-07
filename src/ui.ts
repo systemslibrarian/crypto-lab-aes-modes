@@ -96,7 +96,7 @@ export function initTabs(): void {
   const tabs = document.querySelectorAll<HTMLButtonElement>('[role="tab"]');
   const panels = document.querySelectorAll<HTMLElement>('[role="tabpanel"]');
 
-  function activateTab(tab: HTMLButtonElement, moveFocus = true): void {
+  function activateTab(tab: HTMLButtonElement, moveFocus = true, updateHash = true): void {
     // Deactivate all
     tabs.forEach(t => {
       t.setAttribute('aria-selected', 'false');
@@ -115,6 +115,7 @@ export function initTabs(): void {
       if (panel) panel.hidden = false;
     }
 
+    if (updateHash && panelId) history.replaceState(null, '', `#${panelId}`);
     if (moveFocus) tab.focus();
   }
 
@@ -146,8 +147,20 @@ export function initTabs(): void {
     });
   });
 
-  // Initialize: first tab active
+  const fromHash = (): HTMLButtonElement | undefined => {
+    let hash: string;
+    try { hash = decodeURIComponent(location.hash.slice(1)); }
+    catch { return undefined; }
+    return Array.from(tabs).find((tab) => tab.id === hash || tab.getAttribute('aria-controls') === hash);
+  };
+
+  window.addEventListener('hashchange', () => {
+    const tab = fromHash();
+    if (tab) activateTab(tab, false, false);
+  });
+
+  // Preserve the ordinary arrival state; a classroom fragment opens its panel.
   if (tabs.length > 0) {
-    activateTab(tabs[0], false);
+    activateTab(fromHash() ?? tabs[0], false, false);
   }
 }

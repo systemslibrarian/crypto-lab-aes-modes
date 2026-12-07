@@ -10,17 +10,19 @@
     "preview": "vite preview",
     "test": "vitest run && node --test tests/*.node.mjs",
     "test:a11y": "playwright test",
-    "deploy": "gh workflow run pages.yml --repo systemslibrarian/crypto-lab-aes-modes --ref main"
+    "deploy": "gh workflow run pages.yml --repo systemslibrarian/crypto-lab-aes-modes --ref main",
+    "test:mutations:attack": "node scripts/check-attack-mutations.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
     "@playwright/test": "^1.65.1",
+    "@types/node": "^26.6.11",
     "typescript": "^7.0.2",
     "vite": "^8.4.0",
-    "vitest": "^5.1.2",
-    "@types/node": "^26.6.11"
+    "vitest": "^5.1.2"
   },
   "dependencies": {
-    "@noble/ciphers": "^2.4.0"
+    "@noble/ciphers": "^2.4.0",
+    "crypto-lab-hidden-bit": "git+https://github.com/systemslibrarian/crypto-lab-hidden-bit.git#f5b595746824a4528d687e3b0a01195f96e2f08b"
   }
 }

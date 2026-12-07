@@ -23,6 +23,18 @@ The demo lets you encrypt plaintext in `ECB`, `CBC`, `CTR`, `OFB`, `CFB`, `GCM`,
 
 The **Same plaintext, all seven modes** comparison runs those seven modes on one input with fresh keys and IVs/nonces, then displays their ciphertext block grids side by side. ECB's repeated blocks expose structure; this visual comparison does not make the other four confidentiality-only modes — CBC, CTR, OFB and CFB — authenticated. Only GCM and CCM include authentication.
 
+## Attack Challenge: write an ECB distinguisher
+
+The tenth tab, **[Attack Challenge](https://systemslibrarian.github.io/crypto-lab-aes-modes/#attack-challenge)**, turns ECB's repeated-block pattern into a student-written program. It implements a real-vs-random-string (IND$-CPA) game: a fresh fair bit and private AES-128 key are sampled for every game, and the program gets either real unpadded ECB ciphertexts or fresh uniform byte strings of the same length. The private challenger is independent of the keys and inputs displayed in the visual mode panels.
+
+Students write `async function attack(oracle)`, query `await oracle.encrypt(message)`, and return `1` for real or `0` for random. Each game permits at most eight queries of 16–128 bytes in multiples of 16. The starter makes a blind guess. The repeated-block solution is an explicit opt-in worked example, with exact one-query success `1 − 2⁻¹²⁹` and signed normalized advantage `1 − 2⁻¹²⁸`.
+
+The shared workspace supports a single stepped game, a preset batch, an optional prediction, post-game transcripts, per-world guess counts, Wilson intervals, and a JSON hand-in. An error, invalid input, timeout, or stop invalidates the whole preset batch; its counts remain diagnostic and no success estimate or interval is issued. Session history records repeated batches with the same exact code and construction so selecting a favorable rerun is visible. These are practice experiments with public worked answers, not a private assessment system.
+
+See the **[worksheet and game contract](docs/attack-challenge.md)** for the probability derivation, the distinction between the two empirical advantage calculations, failure examples, and suggested hand-in questions. This first challenge covers ECB only; the other mode tabs remain visual experiments.
+
+The editor, isolated execution runtime, batch accounting, and presentation come from the canonical root package `crypto-lab-hidden-bit`, pinned to public commit [`f5b595746824a4528d687e3b0a01195f96e2f08b`](https://github.com/systemslibrarian/crypto-lab-hidden-bit/commit/f5b595746824a4528d687e3b0a01195f96e2f08b). This lab owns the AES challenger and its independent tests. See [the shared package contract](https://github.com/systemslibrarian/crypto-lab-hidden-bit/blob/f5b595746824a4528d687e3b0a01195f96e2f08b/docs/shared-package.md) for the supported imports and upgrade process.
+
 ## What Can Go Wrong
 
 - **`ECB` pattern leakage:** identical plaintext blocks encrypt to identical ciphertext blocks, so message structure remains visible.
@@ -62,7 +74,12 @@ Most modes here delegate to the platform's audited `WebCrypto` (AES-CBC, AES-CTR
 ```bash
 npm test        # vitest unit + known-answer tests (crypto)
 npm run test:a11y  # Playwright functional-exhibit + WCAG A/AA gate
+npm run test:mutations:attack  # independent Attack Challenge checker faults
 ```
+
+The Attack Challenge's actual adapter is compared with independent Node AES-ECB for every allowed block count, and with an exact AES known-answer vector in the browser. Deterministic fixtures cover all four bit/guess pairs, fresh keys and bits, fresh random responses, equal cryptographic work in both worlds, invalid inputs, the query cap, copied transcripts, and the correct and inverted attacks. Browser checks also exercise selective abstention, session history, JSON export, tab links, and keyboard navigation. The accessibility walk drives the editor, worked answer, transcripts, completed and repeated batches, retired results, invalid inputs, and stopped execution at desktop and phone width.
+
+The required mutation gate changes the actual challenger, including its scorer, key lifecycle, random branch, query bounds, byte validation, and sticky failure state. Each mutation must build, fail its own named assertion, restore the exact original source, and pass that assertion again. Build failures and test timeouts do not count as killed mutations. Evidence is written to `test-results/attack-challenger-mutations.json` and uploaded by the ordinary gated Pages workflow.
 
 The padding oracle is tested with short, full-block, and multi-block messages in
 Chromium, Firefox, and WebKit. It rejects a decrypt response that removes zero
@@ -74,7 +91,7 @@ if no byte can be recovered, rather than displaying fabricated plaintext.
 ```bash
 git clone https://github.com/systemslibrarian/crypto-lab-aes-modes
 cd crypto-lab-aes-modes
-npm install
+npm ci
 npm run dev
 ```
 

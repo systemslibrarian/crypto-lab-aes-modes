@@ -1,0 +1,192 @@
+{
+  "schemaVersion": 1,
+  "description": "AES Attack Challenge checker faults; each must build, fail its named independent assertion, restore exactly, then pass.",
+  "mutations": [
+    {
+      "id": "inverted-checker",
+      "description": "Invert the actual game scorer.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/attack-challenge/game.test.ts",
+        "title": "scores all four committed guess and current-bit pairs independently"
+      },
+      "patches": [
+        {
+          "file": "src/attack-challenge/game.ts",
+          "find": "const won = guess === bit;",
+          "replace": "const won = guess !== bit;"
+        }
+      ]
+    },
+    {
+      "id": "fixed-world",
+      "description": "Force every sampled world to one.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/attack-challenge/game.test.ts",
+        "title": "uses each fresh scheduled challenge bit instead of a fixed or cached bit"
+      },
+      "patches": [
+        {
+          "file": "src/attack-challenge/game.ts",
+          "find": "const bit = (random(1)[0] & 1) as ChallengeBit;",
+          "replace": "const bit = ((random(1)[0] & 0) | 1) as ChallengeBit;"
+        }
+      ]
+    },
+    {
+      "id": "reused-key",
+      "description": "Keep the first game key across later games.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/attack-challenge/game.test.ts",
+        "title": "retains one private key within a game and imports fresh independent keys between games"
+      },
+      "patches": [
+        {
+          "file": "src/attack-challenge/game.ts",
+          "find": "type EntropySource = (length: number) => Uint8Array;",
+          "replace": "type EntropySource = (length: number) => Uint8Array;\nlet mutationKey: Uint8Array | undefined;"
+        },
+        {
+          "file": "src/attack-challenge/game.ts",
+          "find": "const rawKey = random(16);",
+          "replace": "const sampledKey = random(16);\n  const rawKey = (mutationKey ??= sampledKey.slice()).slice();"
+        }
+      ]
+    },
+    {
+      "id": "random-world-real",
+      "description": "Return real ECB from the random branch.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/attack-challenge/game.test.ts",
+        "title": "random world returns a fresh scheduled string for repeated messages"
+      },
+      "patches": [
+        {
+          "file": "src/attack-challenge/game.ts",
+          "find": "const output = bit === 1 ? real : fake;",
+          "replace": "const output = bit === 1 ? real : real;"
+        }
+      ]
+    },
+    {
+      "id": "cached-random-output",
+      "description": "Reuse one random answer within a game.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/attack-challenge/game.test.ts",
+        "title": "random world returns a fresh scheduled string for repeated messages"
+      },
+      "patches": [
+        {
+          "file": "src/attack-challenge/game.ts",
+          "find": "const queries: QueryRecord[] = [];",
+          "replace": "const queries: QueryRecord[] = [];\n  let mutationReply: Uint8Array | undefined;"
+        },
+        {
+          "file": "src/attack-challenge/game.ts",
+          "find": "const fake = random(input.length);",
+          "replace": "const fake = mutationReply ??= random(input.length);"
+        }
+      ]
+    },
+    {
+      "id": "random-world-skips-aes",
+      "description": "Skip real AES work in the random world.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/attack-challenge/game.test.ts",
+        "title": "performs real AES and fresh random-byte work equally in both worlds"
+      },
+      "patches": [
+        {
+          "file": "src/attack-challenge/game.ts",
+          "find": "offset < input.length; offset += 16",
+          "replace": "bit === 1 && offset < input.length; offset += 16"
+        }
+      ]
+    },
+    {
+      "id": "real-world-skips-random",
+      "description": "Skip random-byte work in the real world.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/attack-challenge/game.test.ts",
+        "title": "performs real AES and fresh random-byte work equally in both worlds"
+      },
+      "patches": [
+        {
+          "file": "src/attack-challenge/game.ts",
+          "find": "const fake = random(input.length);",
+          "replace": "const fake = bit === 1 ? new Uint8Array(input.length) : random(input.length);"
+        }
+      ]
+    },
+    {
+      "id": "padded-output",
+      "description": "Append a spurious block to the real response.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/attack-challenge/game.test.ts",
+        "title": "actual unpadded adapter matches independent Node AES for every allowed block count"
+      },
+      "patches": [
+        {
+          "file": "src/attack-challenge/game.ts",
+          "find": "const real = new Uint8Array(input.length);",
+          "replace": "const real = new Uint8Array(input.length + 16);"
+        }
+      ]
+    },
+    {
+      "id": "ninth-query-accepted",
+      "description": "Allow one more oracle query than the contract.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/attack-challenge/game.test.ts",
+        "title": "accepts exactly eight queries and refuses a ninth even if its error is caught"
+      },
+      "patches": [
+        {
+          "file": "src/attack-challenge/game.ts",
+          "find": "if (used >= ATTACK_QUERY_LIMIT)",
+          "replace": "if (used > ATTACK_QUERY_LIMIT)"
+        }
+      ]
+    },
+    {
+      "id": "byte-overflow-accepted",
+      "description": "Allow byte 256 and silently truncate it.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/attack-challenge/game.test.ts",
+        "title": "refuses invalid inputs before cryptographic work and makes caught violations fatal"
+      },
+      "patches": [
+        {
+          "file": "src/attack-challenge/game.ts",
+          "find": "byte < 0 || byte > 255",
+          "replace": "byte < 0 || byte > 256"
+        }
+      ]
+    },
+    {
+      "id": "caught-violation-scores",
+      "description": "Forget that an earlier oracle violation poisoned the game.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/attack-challenge/game.test.ts",
+        "title": "refuses invalid inputs before cryptographic work and makes caught violations fatal"
+      },
+      "patches": [
+        {
+          "file": "src/attack-challenge/game.ts",
+          "find": "if (failure) throw failure;",
+          "replace": "if (failure && false) throw failure;"
+        }
+      ]
+    }
+  ]
+}

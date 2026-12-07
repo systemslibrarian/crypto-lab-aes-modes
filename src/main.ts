@@ -13,6 +13,7 @@ import { mountForbiddenPanel } from './forbidden';
 import { mountCCMPanel } from './ccm';
 import { mountOraclePanel } from './oracle';
 import { mountComparePanel } from './compare';
+import { mountAttackChallenge } from './attack-challenge/panel';
 import { mountGlossary, mountPredictPrompts, mountQuizzes } from './helpers';
 
 function initThemeToggle(): void {
@@ -55,6 +56,7 @@ document.addEventListener('DOMContentLoaded', () => {
   mountCCMPanel();
   mountOraclePanel();
   mountComparePanel();
+  mountAttackChallenge();
 
   mountGlossary();
   mountPredictPrompts();

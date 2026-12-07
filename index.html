@@ -229,7 +229,13 @@
         <span class="tab-label">Oracle</span>
         <span class="status-chip status-attack">ATK<span class="sr-only"> — attack demonstration</span></span>
       </button>
+      <button role="tab" class="mode-tab" id="tab-attack-challenge" aria-controls="attack-challenge" aria-selected="false" data-mode="attack-challenge">
+        <span class="tab-label">Attack Challenge</span>
+        <span class="status-chip status-compare">WRITE CODE</span>
+      </button>
     </nav>
+
+    <section role="tabpanel" id="attack-challenge" class="mode-panel" aria-labelledby="tab-attack-challenge" hidden></section>
 
     <!-- Panel: ECB -->
     <section role="tabpanel" id="panel-ecb" class="mode-panel" aria-labelledby="tab-ecb">

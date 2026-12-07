@@ -7,6 +7,7 @@ import { auditControlNames, formatControlNameFailures } from './control-names';
 import { auditNonText } from './nontext';
 import { NONTEXT_BASELINE } from './nontext-baseline';
 import { assertThisLab } from './identity';
+import { driveAttackChallenge } from './attack-drive';
 
 export const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'];
 
@@ -159,7 +160,9 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   // into a named failure naming the locator.
   page.setDefaultTimeout(20_000);
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.addInitScript((t) => localStorage.setItem('theme', t), theme);
+  await page.addInitScript((t) => {
+    if (window === window.top) localStorage.setItem('theme', t);
+  }, theme);
   /* Not page.goto: a suite that navigates and starts asserting cannot
    * tell this lab's server from anyone else's. See e2e/identity.ts. */
   await assertThisLab(page, '.');
@@ -169,8 +172,8 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   ).toBe(true);
   await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
 
-  // Exactly one of the nine mode panels is on screen, and it is ECB.
-  await expect(page.locator('[role="tabpanel"]')).toHaveCount(9);
+  // Exactly one of the ten panels is on screen, and it is ECB.
+  await expect(page.locator('[role="tabpanel"]')).toHaveCount(10);
   await expect(page.locator('[role="tabpanel"]:not([hidden])')).toHaveCount(1);
   await expect(page.locator('#panel-ecb')).toBeVisible();
   await expect(page.locator('#panel-cfb')).toBeHidden();
@@ -945,6 +948,8 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
 
   await quiz('oracle', 'b', 'quiz-incorrect');
   await quiz('oracle', 'c', 'quiz-correct');
+
+  await driveAttackChallenge(page, scanAt);
 
   // ── Keyboard tab navigation ─────────────────────────────────────────────
   // `initTabs` binds Arrow/Home/End on the tablist and moves focus as well as

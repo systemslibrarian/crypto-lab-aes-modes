@@ -1,0 +1,360 @@
+{
+  "schemaVersion": 1,
+  "generatedAt": "2026-12-07T15:53:47.231Z",
+  "selected": [
+    "inverted-checker",
+    "fixed-world",
+    "reused-key",
+    "random-world-real",
+    "cached-random-output",
+    "random-world-skips-aes",
+    "real-world-skips-random",
+    "padded-output",
+    "ninth-query-accepted",
+    "byte-overflow-accepted",
+    "caught-violation-scores"
+  ],
+  "allKilled": true,
+  "records": [
+    {
+      "id": "inverted-checker",
+      "description": "Invert the actual game scorer.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/attack-challenge/game.test.ts",
+        "title": "scores all four committed guess and current-bit pairs independently"
+      },
+      "baselinePassed": true,
+      "mutantBuilt": true,
+      "killed": true,
+      "restoredPassed": true,
+      "retries": 0,
+      "freshBrowserServer": false,
+      "sourceHashes": {
+        "src/attack-challenge/game.ts": {
+          "before": "85adc526de3feee27891cc47e70faae512543f436b1d0f60390ee1dbac28a478",
+          "mutated": "86f12d87bd0c8a0bf1701fe40abc000fe9614c52efcf0be3be3d6618dc88ce34",
+          "restored": "85adc526de3feee27891cc47e70faae512543f436b1d0f60390ee1dbac28a478"
+        }
+      },
+      "patches": [
+        {
+          "file": "src/attack-challenge/game.ts",
+          "find": "const won = guess === bit;",
+          "replace": "const won = guess !== bit;"
+        }
+      ],
+      "assertionFailure": "AssertionError: expected false to be true // Object.is equality\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/src/attack-challenge/game.test.ts:39:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "id": "fixed-world",
+      "description": "Force every sampled world to one.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/attack-challenge/game.test.ts",
+        "title": "uses each fresh scheduled challenge bit instead of a fixed or cached bit"
+      },
+      "baselinePassed": true,
+      "mutantBuilt": true,
+      "killed": true,
+      "restoredPassed": true,
+      "retries": 0,
+      "freshBrowserServer": false,
+      "sourceHashes": {
+        "src/attack-challenge/game.ts": {
+          "before": "85adc526de3feee27891cc47e70faae512543f436b1d0f60390ee1dbac28a478",
+          "mutated": "febdf66c28f8d5737e2c2f302717b75d5cde11c8c8179b7fba796c6ab228204f",
+          "restored": "85adc526de3feee27891cc47e70faae512543f436b1d0f60390ee1dbac28a478"
+        }
+      },
+      "patches": [
+        {
+          "file": "src/attack-challenge/game.ts",
+          "find": "const bit = (random(1)[0] & 1) as ChallengeBit;",
+          "replace": "const bit = ((random(1)[0] & 0) | 1) as ChallengeBit;"
+        }
+      ],
+      "assertionFailure": "AssertionError: expected [ 1, 1, 1, 1, 1, 1, 1, 1 ] to deeply equal [ 1, +0, +0, 1, +0, 1, 1, +0 ]\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/src/attack-challenge/game.test.ts:52:20\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "id": "reused-key",
+      "description": "Keep the first game key across later games.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/attack-challenge/game.test.ts",
+        "title": "retains one private key within a game and imports fresh independent keys between games"
+      },
+      "baselinePassed": true,
+      "mutantBuilt": true,
+      "killed": true,
+      "restoredPassed": true,
+      "retries": 0,
+      "freshBrowserServer": false,
+      "sourceHashes": {
+        "src/attack-challenge/game.ts": {
+          "before": "85adc526de3feee27891cc47e70faae512543f436b1d0f60390ee1dbac28a478",
+          "mutated": "ab1f3d1e523eb50863d4762d254d084f9d3519800ea938190f4d869b59f2d929",
+          "restored": "85adc526de3feee27891cc47e70faae512543f436b1d0f60390ee1dbac28a478"
+        }
+      },
+      "patches": [
+        {
+          "file": "src/attack-challenge/game.ts",
+          "find": "type EntropySource = (length: number) => Uint8Array;",
+          "replace": "type EntropySource = (length: number) => Uint8Array;\nlet mutationKey: Uint8Array | undefined;"
+        },
+        {
+          "file": "src/attack-challenge/game.ts",
+          "find": "const rawKey = random(16);",
+          "replace": "const sampledKey = random(16);\n  const rawKey = (mutationKey ??= sampledKey.slice()).slice();"
+        }
+      ],
+      "assertionFailure": "AssertionError: expected Uint8Array[ 101, 145, 134, 12, …(-181) ] to deeply equal Uint8Array[ 40, 184, 136, 40, …(-146) ]\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/src/attack-challenge/game.test.ts:78:21\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "id": "random-world-real",
+      "description": "Return real ECB from the random branch.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/attack-challenge/game.test.ts",
+        "title": "random world returns a fresh scheduled string for repeated messages"
+      },
+      "baselinePassed": true,
+      "mutantBuilt": true,
+      "killed": true,
+      "restoredPassed": true,
+      "retries": 0,
+      "freshBrowserServer": false,
+      "sourceHashes": {
+        "src/attack-challenge/game.ts": {
+          "before": "85adc526de3feee27891cc47e70faae512543f436b1d0f60390ee1dbac28a478",
+          "mutated": "9d96436aed2bad945ad4415369fbe4bde16c618d7b10fd2c588f41c9d297e5a4",
+          "restored": "85adc526de3feee27891cc47e70faae512543f436b1d0f60390ee1dbac28a478"
+        }
+      },
+      "patches": [
+        {
+          "file": "src/attack-challenge/game.ts",
+          "find": "const output = bit === 1 ? real : fake;",
+          "replace": "const output = bit === 1 ? real : real;"
+        }
+      ],
+      "assertionFailure": "AssertionError: expected Uint8Array[ 70, 45, 62, 22, 99, …(-36) ] to deeply equal Uint8Array[ 7, 7, 7, 7, 7, 7, 7, …(26) ]\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/src/attack-challenge/game.test.ts:94:40\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "id": "cached-random-output",
+      "description": "Reuse one random answer within a game.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/attack-challenge/game.test.ts",
+        "title": "random world returns a fresh scheduled string for repeated messages"
+      },
+      "baselinePassed": true,
+      "mutantBuilt": true,
+      "killed": true,
+      "restoredPassed": true,
+      "retries": 0,
+      "freshBrowserServer": false,
+      "sourceHashes": {
+        "src/attack-challenge/game.ts": {
+          "before": "85adc526de3feee27891cc47e70faae512543f436b1d0f60390ee1dbac28a478",
+          "mutated": "f0528263000caabbe40b9440949263fce8817eeb11ae9ceebdf748f5417712dd",
+          "restored": "85adc526de3feee27891cc47e70faae512543f436b1d0f60390ee1dbac28a478"
+        }
+      },
+      "patches": [
+        {
+          "file": "src/attack-challenge/game.ts",
+          "find": "const queries: QueryRecord[] = [];",
+          "replace": "const queries: QueryRecord[] = [];\n  let mutationReply: Uint8Array | undefined;"
+        },
+        {
+          "file": "src/attack-challenge/game.ts",
+          "find": "const fake = random(input.length);",
+          "replace": "const fake = mutationReply ??= random(input.length);"
+        }
+      ],
+      "assertionFailure": "AssertionError: expected Uint8Array[ 7, 7, 7, 7, 7, 7, 7, …(26) ] to deeply equal Uint8Array[ 93, 93, 93, 93, 93, …(-60) ]\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/src/attack-challenge/game.test.ts:95:40\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "id": "random-world-skips-aes",
+      "description": "Skip real AES work in the random world.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/attack-challenge/game.test.ts",
+        "title": "performs real AES and fresh random-byte work equally in both worlds"
+      },
+      "baselinePassed": true,
+      "mutantBuilt": true,
+      "killed": true,
+      "restoredPassed": true,
+      "retries": 0,
+      "freshBrowserServer": false,
+      "sourceHashes": {
+        "src/attack-challenge/game.ts": {
+          "before": "85adc526de3feee27891cc47e70faae512543f436b1d0f60390ee1dbac28a478",
+          "mutated": "9fab8402020a238743c18e03368fe3d3a9f1adc5ec5c209c49c4fb12b9f00c74",
+          "restored": "85adc526de3feee27891cc47e70faae512543f436b1d0f60390ee1dbac28a478"
+        }
+      },
+      "patches": [
+        {
+          "file": "src/attack-challenge/game.ts",
+          "find": "offset < input.length; offset += 16",
+          "replace": "bit === 1 && offset < input.length; offset += 16"
+        }
+      ],
+      "assertionFailure": "AssertionError: expected +0 to be 4 // Object.is equality\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/src/attack-challenge/game.test.ts:106:60\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "id": "real-world-skips-random",
+      "description": "Skip random-byte work in the real world.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/attack-challenge/game.test.ts",
+        "title": "performs real AES and fresh random-byte work equally in both worlds"
+      },
+      "baselinePassed": true,
+      "mutantBuilt": true,
+      "killed": true,
+      "restoredPassed": true,
+      "retries": 0,
+      "freshBrowserServer": false,
+      "sourceHashes": {
+        "src/attack-challenge/game.ts": {
+          "before": "85adc526de3feee27891cc47e70faae512543f436b1d0f60390ee1dbac28a478",
+          "mutated": "f46ffb2f47d11a8fcaa4e631dd85122578ffc1fb87fc1240500652d75a65e2d0",
+          "restored": "85adc526de3feee27891cc47e70faae512543f436b1d0f60390ee1dbac28a478"
+        }
+      },
+      "patches": [
+        {
+          "file": "src/attack-challenge/game.ts",
+          "find": "const fake = random(input.length);",
+          "replace": "const fake = bit === 1 ? new Uint8Array(input.length) : random(input.length);"
+        }
+      ],
+      "assertionFailure": "AssertionError: expected [ 1, 16 ] to deeply equal [ 1, 16, 64 ]\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/src/attack-challenge/game.test.ts:107:31\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "id": "padded-output",
+      "description": "Append a spurious block to the real response.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/attack-challenge/game.test.ts",
+        "title": "actual unpadded adapter matches independent Node AES for every allowed block count"
+      },
+      "baselinePassed": true,
+      "mutantBuilt": true,
+      "killed": true,
+      "restoredPassed": true,
+      "retries": 0,
+      "freshBrowserServer": false,
+      "sourceHashes": {
+        "src/attack-challenge/game.ts": {
+          "before": "85adc526de3feee27891cc47e70faae512543f436b1d0f60390ee1dbac28a478",
+          "mutated": "a32af1621215145d627bf3baeabb26f5e0351144d8c531d96d79d772f4423ff7",
+          "restored": "85adc526de3feee27891cc47e70faae512543f436b1d0f60390ee1dbac28a478"
+        }
+      },
+      "patches": [
+        {
+          "file": "src/attack-challenge/game.ts",
+          "find": "const real = new Uint8Array(input.length);",
+          "replace": "const real = new Uint8Array(input.length + 16);"
+        }
+      ],
+      "assertionFailure": "AssertionError: expected Uint8Array[ 105, 196, 224, 216, …(-73) ] to deeply equal Uint8Array[ 105, 196, 224, 216, …(-89) ]\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/src/attack-challenge/game.test.ts:59:46\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "id": "ninth-query-accepted",
+      "description": "Allow one more oracle query than the contract.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/attack-challenge/game.test.ts",
+        "title": "accepts exactly eight queries and refuses a ninth even if its error is caught"
+      },
+      "baselinePassed": true,
+      "mutantBuilt": true,
+      "killed": true,
+      "restoredPassed": true,
+      "retries": 0,
+      "freshBrowserServer": false,
+      "sourceHashes": {
+        "src/attack-challenge/game.ts": {
+          "before": "85adc526de3feee27891cc47e70faae512543f436b1d0f60390ee1dbac28a478",
+          "mutated": "05c2a43e93bfc02f12fb36487e98adadf4b0c3f48e3bb43400263c7153725ed3",
+          "restored": "85adc526de3feee27891cc47e70faae512543f436b1d0f60390ee1dbac28a478"
+        }
+      },
+      "patches": [
+        {
+          "file": "src/attack-challenge/game.ts",
+          "find": "if (used >= ATTACK_QUERY_LIMIT)",
+          "replace": "if (used > ATTACK_QUERY_LIMIT)"
+        }
+      ],
+      "assertionFailure": "AssertionError: the ninth query must be rejected: expected null to be an instance of Error\n    at Proxy.<anonymous> (file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1861:15)\n    at Proxy.<anonymous> (file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/chai/index.js:1737:25)\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/src/attack-challenge/game.test.ts:131:57\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "id": "byte-overflow-accepted",
+      "description": "Allow byte 256 and silently truncate it.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/attack-challenge/game.test.ts",
+        "title": "refuses invalid inputs before cryptographic work and makes caught violations fatal"
+      },
+      "baselinePassed": true,
+      "mutantBuilt": true,
+      "killed": true,
+      "restoredPassed": true,
+      "retries": 0,
+      "freshBrowserServer": false,
+      "sourceHashes": {
+        "src/attack-challenge/game.ts": {
+          "before": "85adc526de3feee27891cc47e70faae512543f436b1d0f60390ee1dbac28a478",
+          "mutated": "2c30a718dbcc023a5478578dd75c64373b16fab2fbcdd8b4d44199957c23dc45",
+          "restored": "85adc526de3feee27891cc47e70faae512543f436b1d0f60390ee1dbac28a478"
+        }
+      },
+      "patches": [
+        {
+          "file": "src/attack-challenge/game.ts",
+          "find": "byte < 0 || byte > 255",
+          "replace": "byte < 0 || byte > 256"
+        }
+      ],
+      "assertionFailure": "AssertionError: each invalid input must be rejected: expected null to be an instance of Error\n    at Proxy.<anonymous> (file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1861:15)\n    at Proxy.<anonymous> (file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/chai/index.js:1737:25)\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/src/attack-challenge/game.test.ts:119:64\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    },
+    {
+      "id": "caught-violation-scores",
+      "description": "Forget that an earlier oracle violation poisoned the game.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/attack-challenge/game.test.ts",
+        "title": "refuses invalid inputs before cryptographic work and makes caught violations fatal"
+      },
+      "baselinePassed": true,
+      "mutantBuilt": true,
+      "killed": true,
+      "restoredPassed": true,
+      "retries": 0,
+      "freshBrowserServer": false,
+      "sourceHashes": {
+        "src/attack-challenge/game.ts": {
+          "before": "85adc526de3feee27891cc47e70faae512543f436b1d0f60390ee1dbac28a478",
+          "mutated": "5472d25b1568909dc41cd60f9327749098d968df7ff83c204e2b3608b5c59578",
+          "restored": "85adc526de3feee27891cc47e70faae512543f436b1d0f60390ee1dbac28a478"
+        }
+      },
+      "patches": [
+        {
+          "file": "src/attack-challenge/game.ts",
+          "find": "if (failure) throw failure;",
+          "replace": "if (failure && false) throw failure;"
+        }
+      ],
+      "assertionFailure": "AssertionError: catching a refused query cannot produce a scored guess: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2004:114)\n    at Proxy.<anonymous> (file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/chai/index.js:1737:25)\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/src/attack-challenge/game.test.ts:122:98\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+    }
+  ]
+}

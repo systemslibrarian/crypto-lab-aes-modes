@@ -62,6 +62,16 @@ jobs:
         run: npx playwright install --with-deps chromium firefox webkit
       - name: E2E + accessibility gate (WCAG A/AA, axe-core)
         run: npm run test:a11y
+      - name: Attack Challenge independent checker mutations
+        id: attack_mutations
+        run: npm run test:mutations:attack
+      - name: Save Attack Challenge mutation evidence
+        if: always() && steps.attack_mutations.outcome != 'skipped'
+        uses: actions/upload-artifact@v7
+        with:
+          name: aes-attack-challenger-mutations
+          path: test-results/attack-challenger-mutations.json
+          if-no-files-found: error
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
