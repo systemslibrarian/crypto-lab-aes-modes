@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "generatedAt": "2026-12-07T16:18:45.532Z",
+  "generatedAt": "2026-12-11T05:59:07.586Z",
   "selected": [
     "inverted-checker",
     "fixed-world",
@@ -39,6 +39,20 @@
           "restored": "85adc526de3feee27891cc47e70faae512543f436b1d0f60390ee1dbac28a478"
         }
       },
+      "bundleHashes": {
+        "before": {
+          "file": "dist/assets/index-D3XxxQR_.js",
+          "sha256": "07210307fac7d624f1ded66430d38869e6a8477554de0e262ee8030174a03bd8"
+        },
+        "mutated": {
+          "file": "dist/assets/index-Wxa3HTek.js",
+          "sha256": "afdb60ff16c340a2d1f3d4d5a648e21f2ad8001b62b7d5a2e726f5d805ff049d"
+        },
+        "restored": {
+          "file": "dist/assets/index-D3XxxQR_.js",
+          "sha256": "07210307fac7d624f1ded66430d38869e6a8477554de0e262ee8030174a03bd8"
+        }
+      },
       "patches": [
         {
           "file": "src/attack-challenge/game.ts",
@@ -46,7 +60,7 @@
           "replace": "const won = guess !== bit;"
         }
       ],
-      "assertionFailure": "AssertionError: expected false to be true // Object.is equality\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/src/attack-challenge/game.test.ts:39:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      "assertionFailure": "AssertionError: expected false to be true // Object.is equality\n    at /Users/gmcas/repos/crypto-lab-aes-modes/src/attack-challenge/game.test.ts:39:26\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/gmcas/repos/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
     },
     {
       "id": "fixed-world",
@@ -69,6 +83,20 @@
           "restored": "85adc526de3feee27891cc47e70faae512543f436b1d0f60390ee1dbac28a478"
         }
       },
+      "bundleHashes": {
+        "before": {
+          "file": "dist/assets/index-D3XxxQR_.js",
+          "sha256": "07210307fac7d624f1ded66430d38869e6a8477554de0e262ee8030174a03bd8"
+        },
+        "mutated": {
+          "file": "dist/assets/index-DT1ZK19C.js",
+          "sha256": "f96fb51349111cdcdf71b5f50e0ee3f526c9f10182293c76e07a45539dab6d0e"
+        },
+        "restored": {
+          "file": "dist/assets/index-D3XxxQR_.js",
+          "sha256": "07210307fac7d624f1ded66430d38869e6a8477554de0e262ee8030174a03bd8"
+        }
+      },
       "patches": [
         {
           "file": "src/attack-challenge/game.ts",
@@ -76,7 +104,7 @@
           "replace": "const bit = ((random(1)[0] & 0) | 1) as ChallengeBit;"
         }
       ],
-      "assertionFailure": "AssertionError: expected [ 1, 1, 1, 1, 1, 1, 1, 1 ] to deeply equal [ 1, +0, +0, 1, +0, 1, 1, +0 ]\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/src/attack-challenge/game.test.ts:52:20\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      "assertionFailure": "AssertionError: expected [ 1, 1, 1, 1, 1, 1, 1, 1 ] to deeply equal [ 1, +0, +0, 1, +0, 1, 1, +0 ]\n    at /Users/gmcas/repos/crypto-lab-aes-modes/src/attack-challenge/game.test.ts:52:20\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/gmcas/repos/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
     },
     {
       "id": "reused-key",
@@ -99,6 +127,20 @@
           "restored": "85adc526de3feee27891cc47e70faae512543f436b1d0f60390ee1dbac28a478"
         }
       },
+      "bundleHashes": {
+        "before": {
+          "file": "dist/assets/index-D3XxxQR_.js",
+          "sha256": "07210307fac7d624f1ded66430d38869e6a8477554de0e262ee8030174a03bd8"
+        },
+        "mutated": {
+          "file": "dist/assets/index-DXGnvKqF.js",
+          "sha256": "ddb7308b36f7bbf4699d906f6e755da40c9826b13c77327f1eb51e4aaba06bd0"
+        },
+        "restored": {
+          "file": "dist/assets/index-D3XxxQR_.js",
+          "sha256": "07210307fac7d624f1ded66430d38869e6a8477554de0e262ee8030174a03bd8"
+        }
+      },
       "patches": [
         {
           "file": "src/attack-challenge/game.ts",
@@ -111,7 +153,7 @@
           "replace": "const sampledKey = random(16);\n  const rawKey = (mutationKey ??= sampledKey.slice()).slice();"
         }
       ],
-      "assertionFailure": "AssertionError: expected Uint8Array[ 101, 145, 134, 12, …(-181) ] to deeply equal Uint8Array[ 40, 184, 136, 40, …(-146) ]\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/src/attack-challenge/game.test.ts:78:21\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      "assertionFailure": "AssertionError: expected Uint8Array[ 101, 145, 134, 12, …(-181) ] to deeply equal Uint8Array[ 40, 184, 136, 40, …(-146) ]\n    at /Users/gmcas/repos/crypto-lab-aes-modes/src/attack-challenge/game.test.ts:78:21\n    at async file:///Users/gmcas/repos/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
     },
     {
       "id": "random-world-real",
@@ -134,6 +176,20 @@
           "restored": "85adc526de3feee27891cc47e70faae512543f436b1d0f60390ee1dbac28a478"
         }
       },
+      "bundleHashes": {
+        "before": {
+          "file": "dist/assets/index-D3XxxQR_.js",
+          "sha256": "07210307fac7d624f1ded66430d38869e6a8477554de0e262ee8030174a03bd8"
+        },
+        "mutated": {
+          "file": "dist/assets/index-CnpbO5aa.js",
+          "sha256": "05a3f1e29ee7cd821ce2d37dd5a14b2f5247841d6c334fc77fd3728d435f935d"
+        },
+        "restored": {
+          "file": "dist/assets/index-D3XxxQR_.js",
+          "sha256": "07210307fac7d624f1ded66430d38869e6a8477554de0e262ee8030174a03bd8"
+        }
+      },
       "patches": [
         {
           "file": "src/attack-challenge/game.ts",
@@ -141,7 +197,7 @@
           "replace": "const output = bit === 1 ? real : real;"
         }
       ],
-      "assertionFailure": "AssertionError: expected Uint8Array[ 70, 45, 62, 22, 99, …(-36) ] to deeply equal Uint8Array[ 7, 7, 7, 7, 7, 7, 7, …(26) ]\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/src/attack-challenge/game.test.ts:94:40\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      "assertionFailure": "AssertionError: expected Uint8Array[ 70, 45, 62, 22, 99, …(-36) ] to deeply equal Uint8Array[ 7, 7, 7, 7, 7, 7, 7, …(26) ]\n    at /Users/gmcas/repos/crypto-lab-aes-modes/src/attack-challenge/game.test.ts:94:40\n    at async file:///Users/gmcas/repos/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
     },
     {
       "id": "cached-random-output",
@@ -164,6 +220,20 @@
           "restored": "85adc526de3feee27891cc47e70faae512543f436b1d0f60390ee1dbac28a478"
         }
       },
+      "bundleHashes": {
+        "before": {
+          "file": "dist/assets/index-D3XxxQR_.js",
+          "sha256": "07210307fac7d624f1ded66430d38869e6a8477554de0e262ee8030174a03bd8"
+        },
+        "mutated": {
+          "file": "dist/assets/index-BFvPTjDY.js",
+          "sha256": "4a772ac3d2e329749a3d6f3ff0a32a1c2b9b72a73e95cbad8d65895fb3308e1f"
+        },
+        "restored": {
+          "file": "dist/assets/index-D3XxxQR_.js",
+          "sha256": "07210307fac7d624f1ded66430d38869e6a8477554de0e262ee8030174a03bd8"
+        }
+      },
       "patches": [
         {
           "file": "src/attack-challenge/game.ts",
@@ -176,7 +246,7 @@
           "replace": "const fake = mutationReply ??= random(input.length);"
         }
       ],
-      "assertionFailure": "AssertionError: expected Uint8Array[ 7, 7, 7, 7, 7, 7, 7, …(26) ] to deeply equal Uint8Array[ 93, 93, 93, 93, 93, …(-60) ]\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/src/attack-challenge/game.test.ts:95:40\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      "assertionFailure": "AssertionError: expected Uint8Array[ 7, 7, 7, 7, 7, 7, 7, …(26) ] to deeply equal Uint8Array[ 93, 93, 93, 93, 93, …(-60) ]\n    at /Users/gmcas/repos/crypto-lab-aes-modes/src/attack-challenge/game.test.ts:95:40\n    at async file:///Users/gmcas/repos/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
     },
     {
       "id": "random-world-skips-aes",
@@ -199,6 +269,20 @@
           "restored": "85adc526de3feee27891cc47e70faae512543f436b1d0f60390ee1dbac28a478"
         }
       },
+      "bundleHashes": {
+        "before": {
+          "file": "dist/assets/index-D3XxxQR_.js",
+          "sha256": "07210307fac7d624f1ded66430d38869e6a8477554de0e262ee8030174a03bd8"
+        },
+        "mutated": {
+          "file": "dist/assets/index-kR0xBDme.js",
+          "sha256": "68125a155db559dca3456de1c88142ddad7ad88584a53e4fbd643688c4e5c5a0"
+        },
+        "restored": {
+          "file": "dist/assets/index-D3XxxQR_.js",
+          "sha256": "07210307fac7d624f1ded66430d38869e6a8477554de0e262ee8030174a03bd8"
+        }
+      },
       "patches": [
         {
           "file": "src/attack-challenge/game.ts",
@@ -206,7 +290,7 @@
           "replace": "bit === 1 && offset < input.length; offset += 16"
         }
       ],
-      "assertionFailure": "AssertionError: expected +0 to be 4 // Object.is equality\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/src/attack-challenge/game.test.ts:106:60\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      "assertionFailure": "AssertionError: expected +0 to be 4 // Object.is equality\n    at /Users/gmcas/repos/crypto-lab-aes-modes/src/attack-challenge/game.test.ts:106:60\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/gmcas/repos/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
     },
     {
       "id": "real-world-skips-random",
@@ -229,6 +313,20 @@
           "restored": "85adc526de3feee27891cc47e70faae512543f436b1d0f60390ee1dbac28a478"
         }
       },
+      "bundleHashes": {
+        "before": {
+          "file": "dist/assets/index-D3XxxQR_.js",
+          "sha256": "07210307fac7d624f1ded66430d38869e6a8477554de0e262ee8030174a03bd8"
+        },
+        "mutated": {
+          "file": "dist/assets/index-CIYl6KR2.js",
+          "sha256": "c33f9ca57a4651babcd15401c3745fdf04dd5440edaafdbf87ea3760c5f4a98e"
+        },
+        "restored": {
+          "file": "dist/assets/index-D3XxxQR_.js",
+          "sha256": "07210307fac7d624f1ded66430d38869e6a8477554de0e262ee8030174a03bd8"
+        }
+      },
       "patches": [
         {
           "file": "src/attack-challenge/game.ts",
@@ -236,7 +334,7 @@
           "replace": "const fake = bit === 1 ? new Uint8Array(input.length) : random(input.length);"
         }
       ],
-      "assertionFailure": "AssertionError: expected [ 1, 16 ] to deeply equal [ 1, 16, 64 ]\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/src/attack-challenge/game.test.ts:107:31\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      "assertionFailure": "AssertionError: expected [ 1, 16 ] to deeply equal [ 1, 16, 64 ]\n    at /Users/gmcas/repos/crypto-lab-aes-modes/src/attack-challenge/game.test.ts:107:31\n    at async file:///Users/gmcas/repos/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
     },
     {
       "id": "padded-output",
@@ -259,6 +357,20 @@
           "restored": "85adc526de3feee27891cc47e70faae512543f436b1d0f60390ee1dbac28a478"
         }
       },
+      "bundleHashes": {
+        "before": {
+          "file": "dist/assets/index-D3XxxQR_.js",
+          "sha256": "07210307fac7d624f1ded66430d38869e6a8477554de0e262ee8030174a03bd8"
+        },
+        "mutated": {
+          "file": "dist/assets/index-CZ02U-_D.js",
+          "sha256": "3233a82fab0894902651e6d1dd71c88dfcbc5b9ea5068ca939a13269e30fbb68"
+        },
+        "restored": {
+          "file": "dist/assets/index-D3XxxQR_.js",
+          "sha256": "07210307fac7d624f1ded66430d38869e6a8477554de0e262ee8030174a03bd8"
+        }
+      },
       "patches": [
         {
           "file": "src/attack-challenge/game.ts",
@@ -266,7 +378,7 @@
           "replace": "const real = new Uint8Array(input.length + 16);"
         }
       ],
-      "assertionFailure": "AssertionError: expected Uint8Array[ 105, 196, 224, 216, …(-73) ] to deeply equal Uint8Array[ 105, 196, 224, 216, …(-89) ]\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/src/attack-challenge/game.test.ts:59:46\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      "assertionFailure": "AssertionError: expected Uint8Array[ 105, 196, 224, 216, …(-73) ] to deeply equal Uint8Array[ 105, 196, 224, 216, …(-89) ]\n    at /Users/gmcas/repos/crypto-lab-aes-modes/src/attack-challenge/game.test.ts:59:46\n    at async file:///Users/gmcas/repos/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
     },
     {
       "id": "ninth-query-accepted",
@@ -289,6 +401,20 @@
           "restored": "85adc526de3feee27891cc47e70faae512543f436b1d0f60390ee1dbac28a478"
         }
       },
+      "bundleHashes": {
+        "before": {
+          "file": "dist/assets/index-D3XxxQR_.js",
+          "sha256": "07210307fac7d624f1ded66430d38869e6a8477554de0e262ee8030174a03bd8"
+        },
+        "mutated": {
+          "file": "dist/assets/index-DQjb2B61.js",
+          "sha256": "47a155c168741ada3b583c4733a06568a020aad53b312fb3dc66028d539c1b27"
+        },
+        "restored": {
+          "file": "dist/assets/index-D3XxxQR_.js",
+          "sha256": "07210307fac7d624f1ded66430d38869e6a8477554de0e262ee8030174a03bd8"
+        }
+      },
       "patches": [
         {
           "file": "src/attack-challenge/game.ts",
@@ -296,7 +422,7 @@
           "replace": "if (used > ATTACK_QUERY_LIMIT)"
         }
       ],
-      "assertionFailure": "AssertionError: the ninth query must be rejected: expected null to be an instance of Error\n    at Proxy.<anonymous> (file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1861:15)\n    at Proxy.<anonymous> (file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/chai/index.js:1737:25)\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/src/attack-challenge/game.test.ts:131:57\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      "assertionFailure": "AssertionError: the ninth query must be rejected: expected null to be an instance of Error\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1861:15)\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///Users/gmcas/repos/crypto-lab-aes-modes/node_modules/chai/index.js:1737:25)\n    at /Users/gmcas/repos/crypto-lab-aes-modes/src/attack-challenge/game.test.ts:131:57\n    at async file:///Users/gmcas/repos/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
     },
     {
       "id": "byte-overflow-accepted",
@@ -319,6 +445,20 @@
           "restored": "85adc526de3feee27891cc47e70faae512543f436b1d0f60390ee1dbac28a478"
         }
       },
+      "bundleHashes": {
+        "before": {
+          "file": "dist/assets/index-D3XxxQR_.js",
+          "sha256": "07210307fac7d624f1ded66430d38869e6a8477554de0e262ee8030174a03bd8"
+        },
+        "mutated": {
+          "file": "dist/assets/index-CZKM6XUS.js",
+          "sha256": "b6925a4a55aa96e1c816e6a87cf8032597faa36e97bdaef6e35d91f6ad199afc"
+        },
+        "restored": {
+          "file": "dist/assets/index-D3XxxQR_.js",
+          "sha256": "07210307fac7d624f1ded66430d38869e6a8477554de0e262ee8030174a03bd8"
+        }
+      },
       "patches": [
         {
           "file": "src/attack-challenge/game.ts",
@@ -326,7 +466,7 @@
           "replace": "byte < 0 || byte > 256"
         }
       ],
-      "assertionFailure": "AssertionError: each invalid input must be rejected: expected null to be an instance of Error\n    at Proxy.<anonymous> (file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1861:15)\n    at Proxy.<anonymous> (file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/chai/index.js:1737:25)\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/src/attack-challenge/game.test.ts:119:64\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      "assertionFailure": "AssertionError: each invalid input must be rejected: expected null to be an instance of Error\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1861:15)\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///Users/gmcas/repos/crypto-lab-aes-modes/node_modules/chai/index.js:1737:25)\n    at /Users/gmcas/repos/crypto-lab-aes-modes/src/attack-challenge/game.test.ts:119:64\n    at async file:///Users/gmcas/repos/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
     },
     {
       "id": "caught-violation-scores",
@@ -349,6 +489,20 @@
           "restored": "85adc526de3feee27891cc47e70faae512543f436b1d0f60390ee1dbac28a478"
         }
       },
+      "bundleHashes": {
+        "before": {
+          "file": "dist/assets/index-D3XxxQR_.js",
+          "sha256": "07210307fac7d624f1ded66430d38869e6a8477554de0e262ee8030174a03bd8"
+        },
+        "mutated": {
+          "file": "dist/assets/index-BWEbnYlt.js",
+          "sha256": "97c7e33115c6b9e72260af1b4768b59b586393d1a3cf9dca75ff482851db2622"
+        },
+        "restored": {
+          "file": "dist/assets/index-D3XxxQR_.js",
+          "sha256": "07210307fac7d624f1ded66430d38869e6a8477554de0e262ee8030174a03bd8"
+        }
+      },
       "patches": [
         {
           "file": "src/attack-challenge/game.ts",
@@ -356,7 +510,7 @@
           "replace": "if (failure && false) throw failure;"
         }
       ],
-      "assertionFailure": "AssertionError: catching a refused query cannot produce a scored guess: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2004:114)\n    at Proxy.<anonymous> (file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/chai/index.js:1737:25)\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/src/attack-challenge/game.test.ts:122:98\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      "assertionFailure": "AssertionError: catching a refused query cannot produce a scored guess: expected [Function] to throw an error\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:2004:114)\n    at Proxy.<anonymous> (file:///Users/gmcas/repos/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/index.D5jWOaqm.js:1659:14)\n    at Proxy.methodWrapper (file:///Users/gmcas/repos/crypto-lab-aes-modes/node_modules/chai/index.js:1737:25)\n    at /Users/gmcas/repos/crypto-lab-aes-modes/src/attack-challenge/game.test.ts:122:98\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/gmcas/repos/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
     },
     {
       "id": "random-world-plain-array",
@@ -379,6 +533,20 @@
           "restored": "85adc526de3feee27891cc47e70faae512543f436b1d0f60390ee1dbac28a478"
         }
       },
+      "bundleHashes": {
+        "before": {
+          "file": "dist/assets/index-D3XxxQR_.js",
+          "sha256": "07210307fac7d624f1ded66430d38869e6a8477554de0e262ee8030174a03bd8"
+        },
+        "mutated": {
+          "file": "dist/assets/index-DH3c4MOc.js",
+          "sha256": "a29d39c9984607eb3cbff174d7797fa01b30784ef4d7e816ba04bc9a30f42b57"
+        },
+        "restored": {
+          "file": "dist/assets/index-D3XxxQR_.js",
+          "sha256": "07210307fac7d624f1ded66430d38869e6a8477554de0e262ee8030174a03bd8"
+        }
+      },
       "patches": [
         {
           "file": "src/attack-challenge/game.ts",
@@ -386,7 +554,7 @@
           "replace": "return bit === 0 ? Array.from(output) as unknown as Uint8Array : output.slice();"
         }
       ],
-      "assertionFailure": "AssertionError: the same probing program must observe the same response metadata: expected [ { …(11) }, { …(11) }, …(6) ] to deeply equal [ { …(11) }, { …(11) }, …(6) ]\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/src/attack-challenge/null-control.test.ts:88:88\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      "assertionFailure": "AssertionError: the same probing program must observe the same response metadata: expected [ { …(11) }, { …(11) }, …(6) ] to deeply equal [ { …(11) }, { …(11) }, …(6) ]\n    at /Users/gmcas/repos/crypto-lab-aes-modes/src/attack-challenge/null-control.test.ts:88:88\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/gmcas/repos/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
     },
     {
       "id": "world-dependent-error",
@@ -409,6 +577,20 @@
           "restored": "85adc526de3feee27891cc47e70faae512543f436b1d0f60390ee1dbac28a478"
         }
       },
+      "bundleHashes": {
+        "before": {
+          "file": "dist/assets/index-D3XxxQR_.js",
+          "sha256": "07210307fac7d624f1ded66430d38869e6a8477554de0e262ee8030174a03bd8"
+        },
+        "mutated": {
+          "file": "dist/assets/index-BaAkD3wB.js",
+          "sha256": "ccc804b45770cc92c51378f203997157d2a141bb20dfa94c0abdb3bbf3ed9517"
+        },
+        "restored": {
+          "file": "dist/assets/index-D3XxxQR_.js",
+          "sha256": "07210307fac7d624f1ded66430d38869e6a8477554de0e262ee8030174a03bd8"
+        }
+      },
       "patches": [
         {
           "file": "src/attack-challenge/game.ts",
@@ -416,7 +598,7 @@
           "replace": "} catch (cause) { throw fail(bit === 0 ? new TypeError('Random-world validation failed.') : cause); }"
         }
       ],
-      "assertionFailure": "AssertionError: wrong input type 0: the same program must observe the same refusal: expected { …(2) } to deeply equal { …(2) }\n    at /workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/src/attack-challenge/null-control.test.ts:130:86\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///workspace/scratch/0db3f9a33e81/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
+      "assertionFailure": "AssertionError: wrong input type 0: the same program must observe the same refusal: expected { …(2) } to deeply equal { …(2) }\n    at /Users/gmcas/repos/crypto-lab-aes-modes/src/attack-challenge/null-control.test.ts:130:86\n    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at async file:///Users/gmcas/repos/crypto-lab-aes-modes/node_modules/vitest/dist/chunks/run.zBhXlcZQ.js:2864:20"
     }
   ]
 }

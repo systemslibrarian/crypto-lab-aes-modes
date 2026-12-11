@@ -7,7 +7,7 @@
  */
 import { createHash } from 'node:crypto';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -31,6 +31,14 @@ const scratch = mkdtempSync(join(tmpdir(), 'aes-attack-challenger-'));
 const evidencePath = join(root, 'test-results/attack-challenger-mutations.json');
 const records = [];
 const sha256 = (value) => createHash('sha256').update(value).digest('hex');
+
+function productionBundleHash() {
+  const assets = join(root, 'dist', 'assets');
+  const names = readdirSync(assets).filter((name) => /^index-[A-Za-z0-9_-]+\.js$/.test(name));
+  if (names.length !== 1) throw new Error(`Expected one production index-<hash>.js bundle, found ${names.length}.`);
+  const file = `dist/assets/${names[0]}`;
+  return { file, sha256: sha256(readFileSync(join(root, file))) };
+}
 
 function run(command, commandArgs, extra = {}) {
   const result = spawnSync(command, commandArgs, {
@@ -133,11 +141,13 @@ try {
       retries: 0,
       freshBrowserServer: entry.owner.kind === 'browser',
       sourceHashes: {},
+      bundleHashes: {},
       patches: entry.patches,
       assertionFailure: '',
     };
     records.push(record);
     requireBuild(`${entry.id} baseline`);
+    record.bundleHashes.before = productionBundleHash();
     requirePass(owning(entry, 'baseline'), `${entry.id} baseline`);
     record.baselinePassed = true;
     try {
@@ -153,6 +163,10 @@ try {
         record.sourceHashes[file] = { before: sha256(original), mutated: sha256(changed) };
       }
       requireBuild(`${entry.id} mutant`);
+      record.bundleHashes.mutated = productionBundleHash();
+      if (record.bundleHashes.mutated.sha256 === record.bundleHashes.before.sha256) {
+        throw new Error(`${entry.id}: the production bundle hash did not change under the source mutation.`);
+      }
       record.mutantBuilt = true;
       record.assertionFailure = assertKilled(owning(entry, 'mutated'), entry.id);
       record.killed = true;
@@ -162,6 +176,10 @@ try {
         if (readFileSync(join(root, file), 'utf8') !== original) throw new Error(`${entry.id}: exact source restoration failed.`);
       }
       requireBuild(`${entry.id} restored`);
+      record.bundleHashes.restored = productionBundleHash();
+      if (record.bundleHashes.restored.sha256 !== record.bundleHashes.before.sha256) {
+        throw new Error(`${entry.id}: the restored production bundle hash does not match the clean build.`);
+      }
       requirePass(owning(entry, 'restored'), `${entry.id} restored`);
       record.restoredPassed = true;
       for (const [file, original] of originals) {
