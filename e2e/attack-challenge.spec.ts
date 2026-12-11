@@ -37,6 +37,7 @@ async function batch(page: Page, count = 10): Promise<void> {
 
 test('Challenge fragment and keyboard navigation select exactly its tenth tab', async ({ page }) => {
   await enter(page);
+  await expect(page.locator('#tab-challenge')).toHaveText('Challenge');
   await expect(page.locator('[role="tabpanel"]')).toHaveCount(10);
   await expect(page.locator('[role="tabpanel"]:not([hidden])')).toHaveCount(1);
   expect(await page.locator('#student-code').inputValue()).toContain('starter guesses');
