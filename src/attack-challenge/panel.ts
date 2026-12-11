@@ -34,7 +34,7 @@ const exercise: StudentExercise<ChallengeBit> = {
   id: 'aes-ecb',
   label: 'AES-128-ECB · repeated blocks',
   description: 'Real: AES-128 encrypts each block under one private key, with no padding. Random: each query gets an independent uniform byte string of the same length.',
-  inputHint: 'Send 16–128 bytes, in multiples of 16; every value must be an integer from 0 to 255. Two equal blocks need 32 bytes. At most 8 oracle queries are allowed per game.',
+  inputHint: 'Send 16–128 bytes, in multiples of 16; every value must be an integer from 0 to 255. At most 8 oracle queries are allowed per game.',
   apiHint: 'Define async function attack(oracle). Await oracle.encrypt(message), passing an array or Uint8Array and receiving a Uint8Array. Return the number 1 for real or 0 for random.',
   metric: { kind: 'distinguishing' },
   card: withReading('challenge', {

@@ -75,7 +75,7 @@ export const READING_DATA = {
     'panel-gcm': [{ paper: 'gcm', why: 'Sections 7–8 and Appendices A–B define the full GHASH input, nonce requirements and finite authentication assurance.' }],
     'forbidden-panel': [
       { paper: 'nonceDisrespect', why: 'Section 3 derives the repeated-mask polynomial and explains why general captures may leave several candidates for H.' },
-      { paper: 'gcm', why: 'Appendix A explains why IV reuse destroys GCM authentication; the lab’s identical-ciphertext edge case remains an explicitly blocked accuracy decision.' },
+      { paper: 'gcm', why: 'Appendix A explains that repeating an IV under one key will likely reveal the hash subkey H, after which an adversary can compute a valid tag for any substitute ciphertext and so control the decrypted plaintext.' },
     ],
     'panel-ccm': [{ paper: 'ccm', why: 'Appendix A ties nonce length to the payload limit and defines the associated-data length encodings.' }],
     'panel-oracle': [
