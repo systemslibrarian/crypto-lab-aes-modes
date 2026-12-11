@@ -31,7 +31,7 @@ const encrypt = async (game: Awaited<ReturnType<typeof createAesAttackGame>>, me
 
 beforeEach(() => { vi.mocked(ecbEncryptBlock).mockClear(); });
 
-describe('AES Attack Challenge independent checker', () => {
+describe('AES Challenge independent checker', () => {
   it('scores all four committed guess and current-bit pairs independently', async () => {
     for (const row of [{ bit: 0, guess: 0, won: true }, { bit: 0, guess: 1, won: false }, { bit: 1, guess: 0, won: false }, { bit: 1, guess: 1, won: true }] as const) {
       const game = await createAesAttackGame(fixture(row.bit, new Uint8Array(16).fill(7)));

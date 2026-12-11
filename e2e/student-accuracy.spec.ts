@@ -26,11 +26,13 @@ test('ordinary CBC, CTR and GCM preserve exactly empty and BOM-prefixed input', 
   }
 });
 
-test('skip link reaches main before tab navigation takes focus', async ({ page }) => {
+test('skip link reaches main before tab navigation takes focus', async ({ page, browserName }) => {
   await page.goto('.');
   expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('BODY');
   await expect(page.locator('#tab-ecb')).toHaveAttribute('aria-selected', 'true');
-  await page.keyboard.press('Tab');
+  // WebKit follows Safari's macOS link-navigation convention: Option+Tab
+  // includes links, while plain Tab moves directly to form controls.
+  await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
   await expect(page.locator('.cl-skip-link')).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(page.locator('#main-content')).toBeFocused();

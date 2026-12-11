@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
+    "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
     "test": "vitest run && node --test tests/*.node.mjs",
     "test:a11y": "playwright test",
@@ -23,6 +23,6 @@
   },
   "dependencies": {
     "@noble/ciphers": "^2.4.0",
-    "crypto-lab-hidden-bit": "git+https://github.com/systemslibrarian/crypto-lab-hidden-bit.git#0d2255691a0497ebe854d13da6004b5507428732"
+    "crypto-lab-hidden-bit": "git+https://github.com/systemslibrarian/crypto-lab-hidden-bit.git#b70969fc88ded0ca8c983a9d1874f720072fbbd8"
   }
 }

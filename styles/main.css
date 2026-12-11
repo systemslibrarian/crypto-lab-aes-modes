@@ -1607,7 +1607,7 @@ body {
 @media(max-width:640px){.cfb-chain{grid-template-columns:1fr}}
 
 /* The canonical student component uses this lab's palette and typography. */
-#attack-challenge {
+#challenge {
   --student-bg: var(--bg);
   --student-bg-raised: var(--bg-card);
   --student-surface: var(--bg-card);
@@ -1632,4 +1632,39 @@ body {
   --student-display: var(--font-sans);
   scroll-margin-top: 90px;
 }
-[data-theme="dark"] #attack-challenge { --student-accent-ink: #0f172a; }
+[data-theme="dark"] #challenge { --student-accent-ink: #0f172a; }
+
+.challenge-callout,
+.lecture-reading {
+  width: min(1100px, calc(100% - 2rem));
+  margin-inline: auto;
+}
+
+.challenge-callout {
+  margin-block: 1rem;
+  padding: .8rem 1rem;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--accent) 10%, var(--bg-card));
+}
+
+body .challenge-callout a {
+  color: var(--text);
+  font-weight: 700;
+  text-underline-offset: .2em;
+}
+
+.lecture-reading {
+  margin-block: 2rem;
+  padding: clamp(1rem, 3vw, 2rem);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius);
+  background: var(--bg-card);
+}
+
+.lecture-reading h2 { margin-bottom: .4rem; }
+.lecture-reading > p { color: var(--text-muted); margin-bottom: 1rem; }
+.reading-list { padding-left: 1.35rem; line-height: 1.65; }
+.reading-list li { margin-bottom: 1rem; }
+.reading-refs { display: block; color: var(--accent); font-weight: 700; }
+.reading-why { margin-top: .25rem; color: var(--text-muted); }

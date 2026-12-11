@@ -23,17 +23,17 @@ The demo lets you encrypt plaintext in `ECB`, `CBC`, `CTR`, `OFB`, `CFB`, `GCM`,
 
 The **Same plaintext, all seven modes** comparison runs those seven modes on one input with fresh keys and IVs/nonces, then displays their ciphertext block grids side by side. ECB's repeated blocks expose structure; this visual comparison does not make the other four confidentiality-only modes — CBC, CTR, OFB and CFB — authenticated. Only GCM and CCM include authentication.
 
-## Attack Challenge: write an ECB distinguisher
+## Challenge: write an ECB distinguisher
 
-The tenth tab, **[Attack Challenge](https://systemslibrarian.github.io/crypto-lab-aes-modes/#attack-challenge)**, turns ECB's repeated-block pattern into a student-written program. It implements a real-vs-random-string (IND$-CPA) game: a fresh fair bit and private AES-128 key are sampled for every game, and the program gets either real unpadded ECB ciphertexts or fresh uniform byte strings of the same length. The private challenger is independent of the keys and inputs displayed in the visual mode panels.
+The tenth tab, **[Challenge](https://systemslibrarian.github.io/crypto-lab-aes-modes/#challenge)**, turns ECB's repeated-block pattern into a student-written program. It implements a real-vs-random-string (IND$-CPA) game: a fresh fair bit and private AES-128 key are sampled for every game, and the program gets either real unpadded ECB ciphertexts or fresh uniform byte strings of the same length. The private challenger is independent of the keys and inputs displayed in the visual mode panels.
 
-Students write `async function attack(oracle)`, query `await oracle.encrypt(message)`, and return `1` for real or `0` for random. Each game permits at most eight queries of 16–128 bytes in multiples of 16. The starter makes a blind guess. The repeated-block solution is an explicit opt-in worked example, with exact one-query success `1 − 2⁻¹²⁹` and signed normalized advantage `1 − 2⁻¹²⁸`.
+Python is selected by default: students write `def adversary(oracle) -> int:`, call `oracle.encrypt(message)`, and return `1` for real or `0` for random. This reference lab retains its permitted JavaScript toggle for the original `async function attack(oracle)` form. Each game permits at most eight queries of 16–128 bytes in multiples of 16. The starter contains no attack logic. The repeated-block solution is an explicit opt-in worked example, with exact one-query success `1 − 2⁻¹²⁹` and signed normalized advantage `1 − 2⁻¹²⁸`.
 
 The shared workspace supports a single stepped game, a preset batch, an optional prediction, post-game transcripts, per-world guess counts, Wilson intervals, and a JSON hand-in. An error, invalid input, timeout, or stop invalidates the whole preset batch; its counts remain diagnostic and no success estimate or interval is issued. Session history records repeated batches with the same exact code and construction so selecting a favorable rerun is visible. These are practice experiments with public worked answers, not a private assessment system.
 
-See the **[worksheet and game contract](docs/attack-challenge.md)** for the probability derivation, the distinction between the two empirical advantage calculations, failure examples, and suggested hand-in questions. This first challenge covers ECB only; the other mode tabs remain visual experiments.
+See the **[worksheet and game contract](docs/attack-challenge.md)** for the probability derivation, the distinction between the two empirical advantage calculations, failure examples, and suggested hand-in questions. Download `aes-modes-python-kit.zip` from the panel to run the same game with `cryptography` on your own computer. This first Challenge covers ECB only; the other mode tabs remain visual experiments.
 
-The editor, isolated execution runtime, batch accounting, and presentation come from the canonical root package `crypto-lab-hidden-bit`, pinned to public commit [`3e8d83cefb86f63d8526b5fd3c25f6b37a2acde6`](https://github.com/systemslibrarian/crypto-lab-hidden-bit/commit/3e8d83cefb86f63d8526b5fd3c25f6b37a2acde6). This lab owns the AES challenger and its independent tests. See [the shared package contract](https://github.com/systemslibrarian/crypto-lab-hidden-bit/blob/3e8d83cefb86f63d8526b5fd3c25f6b37a2acde6/docs/shared-package.md) for the supported imports and upgrade process.
+The editor, isolated execution runtime, batch accounting, reading renderer, and presentation come from shared release `2026.12.10.1` in the canonical root package `crypto-lab-hidden-bit`, pinned to public commit [`b70969fc88ded0ca8c983a9d1874f720072fbbd8`](https://github.com/systemslibrarian/crypto-lab-hidden-bit/commit/b70969fc88ded0ca8c983a9d1874f720072fbbd8). Pyodide is pinned to `314.0.8`, copied into this lab's build, and loaded only on first Python Run. This lab owns the AES challenger and its independent tests. See [the shared package contract](https://github.com/systemslibrarian/crypto-lab-hidden-bit/blob/b70969fc88ded0ca8c983a9d1874f720072fbbd8/docs/shared-package.md) for the supported imports and upgrade process.
 
 ### Shared runner updates require review
 
@@ -66,6 +66,14 @@ EFAIL (USENIX Security 2018, §§3.2, 5.3.1) exploited CFB malleability where em
 - **Bluetooth Low Energy:** BLE uses AES-CCM at the link layer for confidentiality and message authentication.
 - **Zigbee / IEEE 802.15.4:** low-power mesh networking standards use the CCM family for authenticated encryption.
 
+## Primary Sources
+
+- **ECB and mode comparison.** National Institute of Standards and Technology (US), “Advanced Encryption Standard (AES),” FIPS 197, updated 2023. [doi:10.6028/nist.fips.197-upd1](https://doi.org/10.6028/nist.fips.197-upd1). M. J. Dworkin, “Recommendation for Block Cipher Modes of Operation: Methods and Techniques,” NIST Special Publication 800-38A, 2001. [doi:10.6028/nist.sp.800-38a](https://doi.org/10.6028/nist.sp.800-38a).
+- **CBC composition and predictable IVs.** Mihir Bellare and Chanathip Namprempre, “Authenticated Encryption: Relations among Notions and Analysis of the Generic Composition Paradigm,” Journal of Cryptology 21(4), 2008, pp. 469–491. [doi:10.1007/s00145-008-9026-x](https://doi.org/10.1007/s00145-008-9026-x). M. Bellare, A. Desai, E. Jokipii and P. Rogaway, “A Concrete Security Treatment of Symmetric Encryption,” Proceedings 38th Annual Symposium on Foundations of Computer Science, 1997, pp. 394–403. [doi:10.1109/SFCS.1997.646128](https://doi.org/10.1109/SFCS.1997.646128).
+- **GCM and the forbidden attack.** M. J. Dworkin, “Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC,” NIST Special Publication 800-38D, 2007. [doi:10.6028/nist.sp.800-38d](https://doi.org/10.6028/nist.sp.800-38d). Hanno Böck, Aaron Zauner, Sean Devlin, Juraj Somorovsky and Philipp Jovanovic, “Nonce-Disrespecting Adversaries: Practical Forgery Attacks on GCM in TLS,” 10th USENIX Workshop on Offensive Technologies (WOOT 16), 2016. [Official source (no DOI)](https://www.usenix.org/conference/woot16/workshop-program/presentation/bock).
+- **CCM.** M. J. Dworkin, “Recommendation for Block Cipher Modes of Operation: The CCM Mode for Authentication and Confidentiality,” NIST Special Publication 800-38C, 2004, errata update 2007. [doi:10.6028/nist.sp.800-38c](https://doi.org/10.6028/nist.sp.800-38c).
+- **Padding oracle.** John Black and Hector Urtubia, “Side-Channel Attacks on Symmetric Encryption Schemes: The Case for Authenticated Encryption,” 11th USENIX Security Symposium, 2002, pp. 327–338. [Official source (no DOI)](https://www.usenix.org/conference/11th-usenix-security-symposium/side-channel-attacks-symmetric-encryption-schemes-case).
+
 ## Correctness & Tests
 
 The ordinary CBC, CTR and GCM panels encrypt the text actually in the field.
@@ -87,10 +95,10 @@ Most modes here delegate to the platform's audited `WebCrypto` (AES-CBC, AES-CTR
 ```bash
 npm test        # vitest unit + known-answer tests (crypto)
 npm run test:a11y  # Playwright functional-exhibit + WCAG A/AA gate
-npm run test:mutations:attack  # independent Attack Challenge checker faults
+npm run test:mutations:attack  # independent Challenge checker faults
 ```
 
-The Attack Challenge's actual adapter is compared with independent Node AES-ECB for every allowed block count, and with an exact AES known-answer vector in the browser. Deterministic fixtures cover all four bit/guess pairs, fresh keys and bits, fresh random responses, equal cryptographic work in both worlds, invalid inputs, the query cap, copied transcripts, and the correct and inverted attacks. Browser checks also exercise selective abstention, session history, JSON export, tab links, and keyboard navigation. The accessibility walk drives the editor, worked answer, transcripts, completed and repeated batches, retired results, invalid inputs, and stopped execution at desktop and phone width.
+The Challenge's actual adapter is compared with independent Node AES-ECB for every allowed block count, with exact AES known-answer vectors in the browser, and independently through the native Python `cryptography` oracle. Deterministic fixtures cover all four bit/guess pairs, fresh keys and bits, fresh random responses, equal cryptographic work in both worlds, invalid inputs, the query cap, copied transcripts, and the correct and inverted attacks. Browser checks also exercise selective abstention, session history, JSON export, tab links, and keyboard navigation. The accessibility walk drives the editor, worked answer, transcripts, completed and repeated batches, retired results, invalid inputs, and stopped execution at desktop and phone width.
 
 The required mutation gate changes the actual challenger, including its scorer, key lifecycle, random branch, query bounds, byte validation, and sticky failure state. Each mutation must build, fail its own named assertion, restore the exact original source, and pass that assertion again. Build failures and test timeouts do not count as killed mutations. Evidence is written to `test-results/attack-challenger-mutations.json` and uploaded by the ordinary gated Pages workflow.
 

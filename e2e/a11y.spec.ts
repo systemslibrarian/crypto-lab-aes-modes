@@ -1,5 +1,5 @@
 import { test } from '@playwright/test';
-import { boot, driveAllStates, expectBaselineNotStale, NARROW } from './gate';
+import { boot, driveAllStates, expectBaselineNotStale, NARROW, scan } from './gate';
 
 /**
  * WCAG A/AA regression gate.
@@ -35,5 +35,19 @@ for (const theme of ['dark'] as const) {
     await boot(page, theme);
     await driveAllStates(page, `${theme} @380px`);
     expectBaselineNotStale();
+  });
+}
+
+// The published lab deliberately retains the fleet's dark-only header contract.
+// Exercise its existing light token set as a test-only palette so the new shared
+// Challenge and Further reading additions are still checked in both themes.
+for (const viewport of [undefined, NARROW] as const) {
+  test(`Challenge and Further reading have no WCAG A/AA violations in the light palette${viewport ? ' at 380px' : ''}`, async ({ page }) => {
+    test.setTimeout(240_000);
+    if (viewport) await page.setViewportSize(viewport);
+    await boot(page, 'dark');
+    await page.locator('#tab-challenge').click();
+    await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
+    await scan(page, `light palette${viewport ? ' @380px' : ''} / Challenge and Further reading`);
   });
 }

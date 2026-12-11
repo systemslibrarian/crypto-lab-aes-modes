@@ -1,6 +1,6 @@
-# AES Attack Challenge worksheet
+# AES Challenge worksheet
 
-Open the **[Attack Challenge tab](https://systemslibrarian.github.io/crypto-lab-aes-modes/#attack-challenge)**. Write an adversary, predict its probability of success, and compare the prediction with independent games. Start with your own construction before opening the public worked answer.
+Open the **[Challenge tab](https://systemslibrarian.github.io/crypto-lab-aes-modes/#challenge)**. Write an adversary, predict its probability of success, and compare the prediction with independent games. Python is selected by default; the original JavaScript form remains available from the permitted language toggle. Start with your own construction before opening the public worked answer.
 
 ## The exact game
 
@@ -10,11 +10,11 @@ This is the real-vs-random-string (IND$-CPA) experiment described in the tab. Ea
 | --- | --- |
 | Real world, `b = 1` | Each block is encrypted with AES-128 under the same key, in ECB mode. There is no padding. |
 | Random world, `b = 0` | Each query receives a fresh independent uniform byte string of the matching length, including when a message is repeated. |
-| Input | A JavaScript array or `Uint8Array` containing 16–128 bytes, with length a multiple of 16. Every value is an integer from 0 to 255. |
-| Oracle | `await oracle.encrypt(message)` returns a `Uint8Array`. |
+| Input | Python `bytes` containing 16–128 bytes, with length a multiple of 16. The retained JavaScript mode accepts an integer array or `Uint8Array` under the same bounds. |
+| Oracle | Python calls `oracle.encrypt(message)` synchronously and receives `bytes`. JavaScript calls `await oracle.encrypt(message)` and receives a `Uint8Array`. |
 | Query budget | At most eight valid calls per game. |
-| Final result | Return the number `1` for real ciphertexts or `0` for random strings. |
-| Trial independence | Each game has a fresh key, bit, iframe, and worker. |
+| Final result | `adversary(oracle) -> int` returns the integer `1` for real ciphertexts or `0` for random strings. The JavaScript form returns the same two numeric values. |
+| Trial independence | Each game has a fresh key, bit, and isolated execution context. |
 | Reveal | The transcript and hidden bit appear only after the program returns its guess. The program never receives the reveal or the private key. |
 
 The key displayed in the visual ECB panel belongs to a separate demonstration. Changing that panel's key, message, or mode does not choose this challenger's key or hidden bit. The challenge does not use the padded `ecbEncrypt` message helper: its adapter calls the lab's existing `ecbEncryptBlock` for each complete block.
@@ -35,20 +35,21 @@ The worksheet's worked calculation is below. Write your own prediction first if 
 
 ## 2. Implement and inspect one game
 
-The editor expects an asynchronous function named `attack`:
+Python is selected by default. The editor expects this executable entry point:
 
-```js
-async function attack(oracle) {
-  // Choose an allowed message and inspect the returned bytes.
-  const ciphertext = await oracle.encrypt(new Uint8Array(32));
-  // Replace this blind guess with your decision rule.
-  return crypto.getRandomValues(new Uint8Array(1))[0] & 1;
-}
+```python
+def adversary(oracle) -> int:
+    # Choose an allowed message and inspect the returned bytes.
+    ciphertext = oracle.encrypt(bytes(32))
+    # Replace this blind guess with your decision rule.
+    return 0
 ```
+
+The starter deliberately contains no attack logic. The permitted JavaScript toggle retains the original `async function attack(oracle)` entry point for this reference lab; it implements the same game and must await each oracle call.
 
 Use **Step one game** to inspect one committed guess and its transcript. A step is a debugging run, not a batch estimate. The world is revealed after the return; using the next game's fresh key and bit prevents the previous reveal from answering the next challenge.
 
-Every game runs the program in a fresh isolated iframe and worker. The runtime imposes a two-second limit and supplies only the game's declared oracle. It is a public practice environment, with visible reference answers and source, rather than a private assessment boundary.
+Every Python game runs in a fresh isolated Worker. The retained JavaScript harness also isolates each game. The deadline is enforced from outside the execution context: four seconds for Python and two seconds for JavaScript. The runtime supplies only the game's declared oracle. It is a public practice environment, with visible reference answers and source, rather than a private assessment boundary.
 
 ## 3. Work out the exact probability
 
@@ -104,7 +105,7 @@ Include:
 
 ## Implementation and verification
 
-The shared editor, runtime, batch controller, and presentation are imported from the canonical `crypto-lab-hidden-bit/experiments` package and its stylesheet at a pinned public commit. The AES challenger remains in this repository, in `src/attack-challenge/game.ts`. The package's source and installation contract are documented [in Hidden Bit](https://github.com/systemslibrarian/crypto-lab-hidden-bit/blob/3e8d83cefb86f63d8526b5fd3c25f6b37a2acde6/docs/shared-package.md).
+The shared editor, runtime, batch controller, reading renderer, and presentation are imported from shared release `2026.12.10.1` in the canonical `crypto-lab-hidden-bit/experiments` package, pinned at `b70969fc88ded0ca8c983a9d1874f720072fbbd8`. The AES challenger remains in this repository, in `src/attack-challenge/game.ts`. The package's source and installation contract are documented [in Hidden Bit](https://github.com/systemslibrarian/crypto-lab-hidden-bit/blob/b70969fc88ded0ca8c983a9d1874f720072fbbd8/docs/shared-package.md).
 
 The adapter is checked against independent Node AES-ECB for all allowed block counts, and an exact AES vector is checked through the production browser UI. Deterministic schedules exercise both worlds and all four committed guess/bit pairs. Required challenger mutations deliberately invert scoring, reuse keys or random replies, skip branch work, append an extra block, loosen bounds, or forget earlier errors. A mutation is killed only when it builds and its own named assertion fails, followed by exact restoration and the same assertion passing again.
 

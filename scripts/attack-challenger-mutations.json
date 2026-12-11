@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "description": "AES Attack Challenge checker faults; each must build, fail its named independent assertion, restore exactly, then pass.",
+  "description": "AES Challenge checker faults; each must build, fail its named independent assertion, restore exactly, then pass.",
   "mutations": [
     {
       "id": "inverted-checker",

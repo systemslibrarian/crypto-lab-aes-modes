@@ -15,6 +15,7 @@ import { mountOraclePanel } from './oracle';
 import { mountComparePanel } from './compare';
 import { mountAttackChallenge } from './attack-challenge/panel';
 import { mountGlossary, mountPredictPrompts, mountQuizzes } from './helpers';
+import { readingSectionMarkup } from './reading';
 
 function initThemeToggle(): void {
   const button = document.getElementById('theme-toggle');
@@ -57,6 +58,9 @@ document.addEventListener('DOMContentLoaded', () => {
   mountOraclePanel();
   mountComparePanel();
   mountAttackChallenge();
+  const reading = document.getElementById('lecture-reading');
+  if (!reading) throw new Error('Missing Further reading section.');
+  reading.innerHTML = readingSectionMarkup();
 
   mountGlossary();
   mountPredictPrompts();

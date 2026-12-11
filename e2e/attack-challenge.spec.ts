@@ -5,9 +5,10 @@ import { assertThisLab } from './identity';
 async function enter(page: Page): Promise<void> {
   // A fragment-only navigation can retain an earlier editor and disclosure.
   await page.goto('about:blank');
-  await assertThisLab(page, './#attack-challenge');
-  await expect(page.locator('#attack-challenge')).toBeVisible();
-  await expect(page.locator('#tab-attack-challenge')).toHaveAttribute('aria-selected', 'true');
+  await assertThisLab(page, './#challenge');
+  await expect(page.locator('#challenge')).toBeVisible();
+  await expect(page.locator('#tab-challenge')).toHaveAttribute('aria-selected', 'true');
+  await page.locator('input[name="student-language"][value="javascript"]').check();
 }
 
 async function schedule(page: Page, bits: readonly number[], key = Array.from({ length: 16 }, (_, i) => i)): Promise<void> {
@@ -31,24 +32,152 @@ async function schedule(page: Page, bits: readonly number[], key = Array.from({ 
 async function batch(page: Page, count = 10): Promise<void> {
   await page.locator('#student-trials').fill(String(count));
   await page.locator('#student-run').click();
-  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete');
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete', { timeout: 120_000 });
 }
 
-test('Attack Challenge fragment and keyboard navigation select exactly its tenth tab', async ({ page }) => {
+test('Challenge fragment and keyboard navigation select exactly its tenth tab', async ({ page }) => {
   await enter(page);
   await expect(page.locator('[role="tabpanel"]')).toHaveCount(10);
   await expect(page.locator('[role="tabpanel"]:not([hidden])')).toHaveCount(1);
   expect(await page.locator('#student-code').inputValue()).toContain('starter guesses');
-  await page.locator('#tab-attack-challenge').press('Home');
+  await page.locator('#tab-challenge').press('Home');
   await expect(page.locator('#panel-ecb')).toBeVisible();
   await page.locator('#tab-ecb').press('End');
-  await expect(page.locator('#attack-challenge')).toBeVisible();
-  await expect(page.locator('#tab-attack-challenge')).toBeFocused();
-  expect(new URL(page.url()).hash).toBe('#attack-challenge');
+  await expect(page.locator('#challenge')).toBeVisible();
+  await expect(page.locator('#tab-challenge')).toBeFocused();
+  expect(new URL(page.url()).hash).toBe('#challenge');
   await page.goto('#tab-cbc');
   await expect(page.locator('#panel-cbc')).toBeVisible();
   await page.goto('#attack-challenge');
-  await expect(page.locator('#attack-challenge')).toBeVisible();
+  await expect(page.locator('#challenge')).toBeVisible();
+  expect(new URL(page.url()).hash).toBe('#challenge');
+  await page.goto('#student-adversary');
+  await expect(page.locator('#challenge')).toBeVisible();
+  expect(new URL(page.url()).hash).toBe('#challenge');
+});
+
+test('Challenge defaults to Python and exposes the standard identity and kit', async ({ page }) => {
+  await page.goto('about:blank');
+  await assertThisLab(page, './#challenge');
+  await expect(page.locator('#challenge .challenge-title-row h2')).toHaveText('Challenge');
+  await expect(page.locator('#challenge .challenge-kind')).toHaveText('Distinguish');
+  await expect(page.locator('#challenge .challenge-level')).toHaveText('Intermediate');
+  await expect(page.locator('input[name="student-language"][value="python"]')).toBeChecked();
+  await expect(page.locator('#student-code')).toHaveValue(/def adversary\(oracle\) -> int:/);
+  await expect(page.locator('#student-python-kit a')).toHaveAttribute('href', 'aes-modes-python-kit.zip');
+  await expect(page.locator('.challenge-callout a')).toHaveAttribute('href', '#challenge');
+  await expect(page.locator('#challenge')).toHaveAttribute('data-runner-release', '2026.12.10.1');
+  await expect(page.locator('#challenge')).toHaveAttribute('data-pyodide-version', '314.0.8');
+  expect(await page.locator('[data-challenge-part]').evaluateAll((nodes) =>
+    nodes.map((node) => (node as HTMLElement).dataset.challengePart),
+  )).toEqual(['title', 'goal', 'intro', 'reference', 'editor', 'execution', 'results', 'solution', 'share', 'kit']);
+  expect(await page.locator('#student-python-reference').evaluate((reference) =>
+    reference.nextElementSibling?.classList.contains('student-editor'),
+  )).toBe(true);
+  expect(await page.locator('.student-editor').evaluate((editor) =>
+    editor.firstElementChild?.id,
+  )).toBe('student-language');
+});
+
+test('Python oracle bridge runs the known repeated-block solution against the real browser AES game', async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.goto('about:blank');
+  await assertThisLab(page, './#challenge');
+  await schedule(page, [1]);
+  await page.locator('#student-worked > summary').click();
+  await page.locator('#student-load-worked').click();
+  await expect(page.locator('#student-code')).toHaveValue(/ciphertext = oracle\.encrypt\(bytes\(32\)\)/);
+  await batch(page, 10);
+  await expect(page.locator('#student-wins')).toHaveText('10');
+  await expect(page.locator('#student-advantage')).toHaveAttribute('data-value', '1');
+  await expect(page.locator('#student-trace')).toContainText('Query 1');
+});
+
+test('result lifecycle preserves no-op events, retires real edits, and gives deliberate reruns fresh identifiers', async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.goto('about:blank');
+  await assertThisLab(page, './#challenge');
+  await page.locator('#student-code').fill('def adversary(oracle) -> int:\n    return 0\n');
+  await batch(page, 10);
+  const first = await page.locator('#student-state').getAttribute('data-run-id');
+  const estimate = await page.locator('#student-estimate').innerText();
+  for (const id of ['student-code', 'student-trials', 'student-prediction']) {
+    await page.locator(`#${id}`).dispatchEvent('input');
+  }
+  await page.locator('#student-exercise').dispatchEvent('change');
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete');
+  await expect(page.locator('#student-state')).toHaveAttribute('data-run-id', first!);
+  await expect(page.locator('#student-estimate')).toHaveText(estimate, { useInnerText: true });
+
+  await page.locator('#student-trials').fill('11');
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'retired');
+  await expect(page.locator('#student-state')).toContainText('Run again');
+  await page.locator('#student-trials').fill('10');
+  await page.locator('#student-run').click();
+  const second = await page.locator('#student-state').getAttribute('data-run-id');
+  expect(second).not.toBe(first);
+  await page.locator('#student-run').dispatchEvent('click');
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete', { timeout: 120_000 });
+  await expect(page.locator('#student-state')).toHaveAttribute('data-run-id', second!);
+  await expect(page.locator('#student-batches-attempted')).toHaveText('2');
+});
+
+test('FAIL-CLOSED: Python exceptions and wrong return types report their actual cause', async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.goto('about:blank');
+  await assertThisLab(page, './#challenge');
+  for (const [source, message] of [
+    ['def adversary(oracle) -> int:\n    raise ValueError("student test failure")\n', 'ValueError: student test failure'],
+    ['def adversary(oracle) -> int:\n    return "real"\n', 'must return the number 0 or 1'],
+  ]) {
+    await page.locator('#student-code').fill(source!);
+    await page.locator('#student-step').click();
+    await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 120_000 });
+    await expect(page.locator('#student-state')).toContainText(message!);
+    await expect(page.locator('#student-state')).not.toContainText('time limit');
+    await expect(page.locator('#student-errors')).toHaveText('1');
+    await expect(page.locator('#student-completed')).toHaveText('0');
+  }
+});
+
+test('FAIL-CLOSED: Python timeout terminates the worker and a later run recovers', async ({ page }) => {
+  test.setTimeout(180_000);
+  await page.goto('about:blank');
+  await assertThisLab(page, './#challenge');
+  await page.locator('#student-code').fill('def adversary(oracle) -> int:\n    while True:\n        pass\n');
+  await page.locator('#student-step').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 120_000 });
+  await expect(page.locator('#student-state')).toContainText(/exceeded its \d+ ms time limit/);
+  await page.locator('#student-code').fill('def adversary(oracle) -> int:\n    return 0\n');
+  await page.locator('#student-step').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'step', { timeout: 120_000 });
+  await expect(page.locator('#student-completed')).toHaveText('1');
+});
+
+test('FAIL-CLOSED: Python runtime-load failure explains the kit fallback and retries cleanly', async ({ page }) => {
+  test.setTimeout(180_000);
+  const runtime = '**/pyodide/pyodide.asm.wasm';
+  await page.route(runtime, (route) => route.abort());
+  await page.goto('about:blank');
+  await assertThisLab(page, './#challenge');
+  await page.locator('#student-step').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 120_000 });
+  await expect(page.locator('#student-state')).toContainText(/Python could not be loaded|Python could not start/);
+  await expect(page.locator('#student-python-fallback')).toBeVisible();
+  await expect(page.locator('#student-python-fallback a')).toHaveAttribute('href', 'aes-modes-python-kit.zip');
+  await page.unroute(runtime);
+  await page.locator('#student-step').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'step', { timeout: 120_000 });
+});
+
+test('FAIL-CLOSED: oversized share code names the size limit and does not create a link', async ({ page }) => {
+  await page.goto('about:blank');
+  await assertThisLab(page, './#challenge');
+  await page.locator('#student-code').fill(`# ${'x'.repeat(9_000)}\ndef adversary(oracle) -> int:\n    return 0\n`);
+  await page.locator('#student-share').click();
+  await expect(page.locator('#student-share-status')).toContainText('too long to share as a link');
+  await expect(page.locator('#student-share-status')).toContainText('limit is 8,000');
+  await expect(page.locator('#student-share-link')).toHaveValue('');
 });
 
 test('actual browser challenger uses the existing block wrapper without padding and matches independent AES', async ({ page }) => {

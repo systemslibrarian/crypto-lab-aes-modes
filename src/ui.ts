@@ -151,6 +151,10 @@ export function initTabs(): void {
     let hash: string;
     try { hash = decodeURIComponent(location.hash.slice(1)); }
     catch { return undefined; }
+    if (hash === 'attack-challenge' || hash === 'student-adversary' || hash === 'tab-attack-challenge') {
+      hash = 'challenge';
+      history.replaceState(null, '', '#challenge');
+    }
     return Array.from(tabs).find((tab) => tab.id === hash || tab.getAttribute('aria-controls') === hash);
   };
 
