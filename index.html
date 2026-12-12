@@ -163,7 +163,10 @@
     <!-- Why This Matters -->
     <section class="why-matters" aria-labelledby="why-heading">
       <h2 id="why-heading">Why This Matters</h2>
-      <p>Mode choice is the most commonly misunderstood AES decision. ECB mode is <em>still</em> found in production systems in 2026. Choosing the wrong mode can render AES encryption completely ineffective — leaking plaintext structure, enabling bit-flip attacks, or allowing full plaintext recovery through padding oracles.</p>
+      <p>AES transforms one 128-bit block under a shared secret key. Its 128, 192 and 256-bit key options change the key-search space, not the block size (<a href="https://nvlpubs.nist.gov/nistpubs/FIPS/NIST.FIPS.197-upd1.pdf#page=19">FIPS 197, Table 3</a>). A mode tells us how to protect a whole message. ECB leaks repeated blocks; unauthenticated CBC and CTR permit changes that the recipient may not detect.</p>
+      <p>Authenticated encryption adds a tag: GCM and CCM protect confidentiality and let the recipient check for unauthorized changes, subject to their nonce and usage limits. A longer AES key does not repair nonce reuse, a missing tag, or a padding oracle. See <a href="https://csrc.nist.gov/pubs/sp/800/38/d/final">NIST SP 800-38D</a> for GCM.</p>
+      <p><strong>Quantum context:</strong> <a href="https://csrc.nist.gov/projects/post-quantum-cryptography/faqs">NIST’s PQC FAQ</a> permits current applications to continue AES with 128, 192 or 256-bit keys. Grover’s idealized key-search speedup does not remove the practical cost of each quantum computation. Protecting the AES key during establishment and storage remains a separate requirement.</p>
+      <p>Further reading (secondary explanation): CEO Economy, <a href="https://ceoeconomy.com/article/aes-sha-symmetric-encryption-hashing-explained-quantum-grover">AES and SHA-2, the other half of encryption</a> (10 December 2026).</p>
     </section>
 
     <!-- Decision Tree -->
