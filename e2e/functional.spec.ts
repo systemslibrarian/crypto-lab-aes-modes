@@ -136,6 +136,23 @@ test('forbidden attack control: a fresh nonce makes WebCrypto REJECT the forgery
   await expect(out).not.toContainText(/Unexpected/i);
 });
 
+test('forbidden attack: identical captures report insufficient information, not a fabricated H', async ({
+  page,
+}) => {
+  await page.goto('.');
+  await openTab(page, 'gcm');
+
+  await page.locator('#forbidden-p1').fill('SAME 16 BYTES!!!');
+  await page.locator('#forbidden-p2').fill('SAME 16 BYTES!!!');
+  await page.locator('#forbidden-run-btn').click();
+  const out = page.locator('#forbidden-output');
+  await expect(out).toBeVisible();
+  await expect(out.locator('[data-verdict="insufficient"]')).toBeVisible();
+  await expect(out).toContainText(/Not enough information/i);
+  await expect(out).not.toContainText(/Recovered H/i);
+  await expect(out).not.toContainText(/Unexpected/i);
+});
+
 test('hand-rolled CCM rejects a tampered ciphertext', async ({ page }) => {
   await page.goto('.');
   await openTab(page, 'ccm');

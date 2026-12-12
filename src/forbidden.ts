@@ -157,14 +157,19 @@ function toBlock(text: string, fallback: string): Uint8Array {
 }
 
 interface AttackResult {
-  H: Uint8Array;
-  S: Uint8Array;
+  /**
+   * True when the two captured ciphertexts are equal, so C1 ⊕ C2 = 0 and the
+   * tag equation says nothing about H. No H, S or forgery is produced.
+   */
+  insufficient: boolean;
+  H: Uint8Array | null;
+  S: Uint8Array | null;
   c1: Uint8Array;
   t1: Uint8Array;
   c2: Uint8Array;
   t2: Uint8Array;
-  forgedCt: Uint8Array;
-  forgedTag: Uint8Array;
+  forgedCt: Uint8Array | null;
+  forgedTag: Uint8Array | null;
   accepted: boolean;
   recoveredPlaintext: string | null;
   error: string | null;
@@ -207,7 +212,25 @@ export async function runForbiddenAttack(
 
   // Recover H from the two tags (uses nonce1's data as if both shared it — the
   // attacker only ever sees ciphertext+tag, never the nonce relationship).
-  const H = recoverH(m1.ct, m1.tag, m2.ct, m2.tag) ?? new Uint8Array(BLOCK);
+  const H = recoverH(m1.ct, m1.tag, m2.ct, m2.tag);
+  if (H === null) {
+    // Identical captures: C1 ⊕ C2 = 0 has no inverse, so the two tags give no
+    // equation in H. Report that instead of inventing a value.
+    return {
+      insufficient: true,
+      H: null,
+      S: null,
+      c1: m1.ct,
+      t1: m1.tag,
+      c2: m2.ct,
+      t2: m2.tag,
+      forgedCt: null,
+      forgedTag: null,
+      accepted: false,
+      recoveredPlaintext: null,
+      error: null,
+    };
+  }
   const S = recoverS(H, m1.ct, m1.tag);
 
   // Chosen-plaintext forgery: keystream is P1 ⊕ C1 (known because we know P1).
@@ -239,6 +262,7 @@ export async function runForbiddenAttack(
   }
 
   return {
+    insufficient: false,
     H,
     S,
     c1: m1.ct,
@@ -263,6 +287,20 @@ export function mountForbiddenPanel(): void {
   if (!runBtn || !controlBtn || !out) return;
 
   const render = (r: AttackResult, reuseNonce: boolean): void => {
+    if (r.insufficient || !r.H || !r.S || !r.forgedCt || !r.forgedTag) {
+      out.innerHTML = `
+      <div class="hex-row"><span class="hex-label">Captured C₁ / T₁</span><code>${hexEncode(r.c1)}</code> · <code>${hexEncode(r.t1)}</code></div>
+      <div class="hex-row"><span class="hex-label">Captured C₂ / T₂</span><code>${hexEncode(r.c2)}</code> · <code>${hexEncode(r.t2)}</code></div>
+      <p class="decrypt-takeaway" data-verdict="insufficient">
+        Not enough information: the two captures are identical (C₁ = C₂, T₁ = T₂).
+        The attack solves T₁ ⊕ T₂ = (C₁ ⊕ C₂) · H², and here C₁ ⊕ C₂ = 0, so the
+        equation says nothing about H. No H, S or forgery is computed. Under a
+        repeated nonce, the attacker needs two <em>different</em> messages; change
+        the first 16 characters of one message and run again.
+      </p>`;
+      out.hidden = false;
+      return;
+    }
     const rows = `
       <div class="hex-row"><span class="hex-label">Captured C₁ / T₁</span><code>${hexEncode(r.c1)}</code> · <code>${hexEncode(r.t1)}</code></div>
       <div class="hex-row"><span class="hex-label">Captured C₂ / T₂</span><code>${hexEncode(r.c2)}</code> · <code>${hexEncode(r.t2)}</code></div>

@@ -106,8 +106,25 @@ describe('forbidden attack: H recovery from two single-block tags', () => {
 describe('end-to-end forgery against the real WebCrypto AES-GCM verifier', () => {
   it('nonce REUSE ⇒ forged (ciphertext, tag) is ACCEPTED and decrypts to chosen text', async () => {
     const r = await runForbiddenAttack('PAY BOB $10.00!!', 'HELLO SECOND MSG', 'PAY EVE $10000!!', true);
+    expect(r.insufficient).toBe(false);
     expect(r.accepted).toBe(true);
     expect(r.recoveredPlaintext).toBe('PAY EVE $10000!!');
+  });
+
+  it('identical captures under a reused nonce ⇒ insufficient information, no fabricated H', async () => {
+    const r = await runForbiddenAttack('SAME 16 BYTES!!!', 'SAME 16 BYTES!!!', 'PAY EVE $10000!!', true);
+    expect(r.insufficient).toBe(true);
+    expect(he(r.c1)).toBe(he(r.c2));
+    expect(r.H).toBeNull();
+    expect(r.S).toBeNull();
+    expect(r.forgedCt).toBeNull();
+    expect(r.forgedTag).toBeNull();
+    expect(r.accepted).toBe(false);
+  });
+
+  it('messages equal only in their first 16 bytes are cut to identical blocks', async () => {
+    const r = await runForbiddenAttack('SAME 16 BYTES!!! tail one', 'SAME 16 BYTES!!! tail two', 'PAY EVE $10000!!', true);
+    expect(r.insufficient).toBe(true);
   });
 
   it('fresh nonce (control) ⇒ forged tag is REJECTED by WebCrypto', async () => {

@@ -1,7 +1,7 @@
 # Open decisions — AES Modes
 
-The accuracy pass is blocked on one decision for the owner. It is recorded
-here, not resolved. Source of the blocker: `tools/challenge-manifest.json` in
+**Status: resolved 2026-12-11 (option A).** The owner approved the
+recommendation. This file keeps the record of the decision. Source of the blocker: `tools/challenge-manifest.json` in
 the crypto-lab hub repo (`accuracy.blocker` for `aes-modes`).
 
 ## 1. GCM forbidden attack with identical captures
@@ -46,6 +46,8 @@ C. **Leave the code; change only the wording.** Keep H = 0, but replace
 *For students:* the message becomes accurate, but meaningless
 "Recovered H = 00…00" and "Recovered S" rows are still displayed.
 
-**Recommendation.** A. It is the smallest change that makes every displayed
+**Resolution.** Option A was implemented: `runForbiddenAttack` returns `insufficient: true` with no H, S or forgery, and the panel reports that identical captures give no equation in H. Unit tests (`src/forbidden.test.ts`) and an end-to-end test (`e2e/functional.spec.ts`) cover the identical-capture case and the 16-byte truncation case. Valid attacks, the control run and vectors are unchanged.
+
+**Recommendation (as recorded).** A. It is the smallest change that makes every displayed
 value true, and it teaches the condition the attack needs. B can be added on
 top of it. C still shows fabricated values.
