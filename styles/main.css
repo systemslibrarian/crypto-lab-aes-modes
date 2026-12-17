@@ -893,7 +893,8 @@ body {
   margin-bottom: 0;
 }
 
-.explainer a {
+.explainer a,
+.panel-desc a {
   color: var(--accent);
   text-decoration: underline;
   text-underline-offset: 2px;
