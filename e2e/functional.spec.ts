@@ -200,6 +200,9 @@ test('the targeted bit-flip demo names one byte, not two', async ({ page }) => {
   await openTab(page, 'cbc');
   await page.locator('#cbc-encrypt-btn').click();
   await page.locator('#cbc-targeted-btn').click();
+  // The demo encrypts and decrypts with WebCrypto before it renders, and innerText()
+  // does not wait. Wait for the rendered result line, without pinning its index.
+  await expect(page.locator('#panel-cbc')).toContainText(/After flipping bit 0 of C₀\[\d+\]/);
   const body = (await page.locator('#panel-cbc').innerText()).replace(/\s+/g, ' ');
 
   const explained = /we flip bit 0 of C₀\[(\d+)\]/.exec(body);

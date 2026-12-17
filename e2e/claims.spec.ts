@@ -53,6 +53,9 @@ test('OFB IV reuse exposes only the overlapping second plaintext', async ({ page
   await open(page);
   for (const [a, b] of [['known', 'hidden message with a longer tail'], ['long enough known message', 'short']]) {
     await page.locator('#ofb-plaintext').fill(a); await page.locator('#ofb-plaintext2').fill(b); await page.locator('#ofb-reuse').click();
+    // The reuse handler awaits WebCrypto before writing #ofb-attack, and textContent()
+    // does not wait. Wait for THIS pair's result (its byte count) before reading it.
+    await expect(page.locator('#ofb-attack')).toContainText(`${Math.min(Buffer.byteLength(a), Buffer.byteLength(b))} of ${Buffer.byteLength(b)} bytes`);
     const out = await read(page, 'attack'), extract = (label: string) => bytes(out.match(new RegExp(`${label}: ([0-9a-f]*)`))![1]);
     const c1 = extract('C₁'), c2 = extract('C₂'), n = Math.min(Buffer.byteLength(a), Buffer.byteLength(b));
     expect(c1.length).toBe(Buffer.byteLength(a)); expect(c2.length).toBe(Buffer.byteLength(b));
@@ -425,9 +428,19 @@ test('the ECB panel paraphrases SP 800-38A §6.1 rather than overstating it', as
   // SP 800-38A §6.1: "If this property is undesirable in a particular
   // application, the ECB mode should not be used." The document states no
   // unconditional ban, so the page must not attribute one to it.
+  //
+  // The panel has more than one .panel-desc paragraph: the second describes the
+  // SP 800-38A Rev. 1 initial public draft (9 December 2026), which proposes
+  // withdrawing ECB's approval as a confidentiality mode. That proposal is a
+  // draft, so it must not be presented as what the published standard says.
   await page.goto('./');
-  const desc = page.locator('#panel-ecb .panel-desc');
-  await expect(desc).toContainText('is undesirable in a particular application, the ECB mode should not be used');
-  await expect(desc).not.toContainText(/As defined in\s*NIST SP 800-38A/);
-  await expect(desc).not.toContainText(/SP 800-38A[^.]*ECB should never be used/);
+  const descs = page.locator('#panel-ecb .panel-desc');
+  const published = descs.filter({ hasText: '§6.1 states' });
+  await expect(published).toHaveCount(1);
+  await expect(published).toContainText('is undesirable in a particular application, the ECB mode should not be used');
+  await expect(descs.filter({ hasText: /As defined in\s*NIST SP 800-38A/ })).toHaveCount(0);
+  await expect(descs.filter({ hasText: /SP 800-38A[^.]*ECB should never be used/ })).toHaveCount(0);
+  const draft = descs.filter({ hasText: 'Revision 1' });
+  await expect(draft).toHaveCount(1);
+  await expect(draft).toContainText('The draft is not final');
 });
