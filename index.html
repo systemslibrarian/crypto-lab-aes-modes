@@ -248,6 +248,7 @@
         <span class="status-chip status-avoid">AVOID<span class="sr-only"> — never use for multi-block data</span></span>
       </div>
       <p class="panel-desc">Electronic Codebook mode encrypts each block independently with the same key. Identical plaintext blocks produce identical ciphertext blocks, leaking the structure of the message. <strong>NIST SP 800-38A</strong> §6.1 states the rule conditionally — if that property “is undesirable in a particular application, the ECB mode should not be used” — but for multi-block data it is undesirable almost always, so treat <span data-term="ECB" class="glossary">ECB</span> as never.</p>
+      <p class="panel-desc"><strong>NIST draft, 9 December 2026:</strong> The <a href="https://csrc.nist.gov/News/2026/nist-releases-sp-800-38ar1-ipd-for-comments">SP 800-38A Revision 1 proposal</a> would remove approval of ECB as a confidentiality mode. It would still allow uses of the forward block cipher that another NIST standard or guideline specifically permits. The draft is not final; the description above cites the published §6.1. CBC, CFB, OFB and CTR alone provide no integrity. Use authenticated encryption, such as GCM or CCM, when both confidentiality and integrity are needed.</p>
 
       <div class="demo-controls">
         <div class="input-group">

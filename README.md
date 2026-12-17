@@ -23,6 +23,8 @@ The demo lets you encrypt plaintext in `ECB`, `CBC`, `CTR`, `OFB`, `CFB`, `GCM`,
 
 The **Same plaintext, all seven modes** comparison runs those seven modes on one input with fresh keys and IVs/nonces, then displays their ciphertext block grids side by side. ECB's repeated blocks expose structure; this visual comparison does not make the other four confidentiality-only modes — CBC, CTR, OFB and CFB — authenticated. Only GCM and CCM include authentication.
 
+**NIST revision proposal (9 December 2026).** The published [SP 800-38A §6.1](https://doi.org/10.6028/NIST.SP.800-38A) is the source for the existing ECB example. NIST’s [initial public draft of Revision 1](https://csrc.nist.gov/News/2026/nist-releases-sp-800-38ar1-ipd-for-comments) proposes removing approval of ECB as a confidentiality mode while retaining uses of the forward block cipher that other NIST standards or guidance specifically permit. That draft is not final. CBC, CFB, OFB and CTR alone do not authenticate data; use an authenticated mode such as GCM or CCM when the application needs confidentiality and integrity.
+
 ## Challenge: write an ECB distinguisher
 
 The tenth tab, **[Challenge](https://systemslibrarian.github.io/crypto-lab-aes-modes/#challenge)**, turns ECB's repeated-block pattern into a student-written program. It implements a real-vs-random-string (IND$-CPA) game: a fresh fair bit and private AES-128 key are sampled for every game, and the program gets either real unpadded ECB ciphertexts or fresh uniform byte strings of the same length. The private challenger is independent of the keys and inputs displayed in the visual mode panels.
