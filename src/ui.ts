@@ -155,6 +155,9 @@ export function initTabs(): void {
       hash = 'challenge';
       history.replaceState(null, '', '#challenge');
     }
+    // A "Share my solution" link (#share=...) opens the Challenge tab. The
+    // address keeps the fragment: the Challenge panel reads it when it mounts.
+    if (hash.startsWith('share=')) hash = 'challenge';
     return Array.from(tabs).find((tab) => tab.id === hash || tab.getAttribute('aria-controls') === hash);
   };
 

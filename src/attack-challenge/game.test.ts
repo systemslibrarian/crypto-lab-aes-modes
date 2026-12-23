@@ -42,6 +42,20 @@ describe('AES Challenge independent checker', () => {
     }
   });
 
+  it('explains each result in plain words with the hidden bit and its world', async () => {
+    const texts: string[] = [];
+    for (const row of [{ bit: 0, guess: 0 }, { bit: 0, guess: 1 }, { bit: 1, guess: 0 }, { bit: 1, guess: 1 }] as const) {
+      const result = await (await createAesAttackGame(fixture(row.bit, new Uint8Array(16).fill(9)))).finish(row.guess);
+      texts.push(`${result.title} | ${result.detail}`);
+    }
+    expect(texts).toEqual([
+      'GUESS MATCHED THE WORLD | The program returned 0; the hidden bit was 0 (random bytes).',
+      'GUESS DID NOT MATCH | The program returned 1; the hidden bit was 0 (random bytes).',
+      'GUESS DID NOT MATCH | The program returned 0; the hidden bit was 1 (real AES-ECB).',
+      'GUESS MATCHED THE WORLD | The program returned 1; the hidden bit was 1 (real AES-ECB).',
+    ]);
+  });
+
   it('uses each fresh scheduled challenge bit instead of a fixed or cached bit', async () => {
     const schedule: ChallengeBit[] = [1, 0, 0, 1, 0, 1, 1, 0];
     const actual: number[] = [];
@@ -109,7 +123,7 @@ describe('AES Challenge independent checker', () => {
   });
 
   it('refuses invalid inputs before cryptographic work and makes caught violations fatal', async () => {
-    const invalid: unknown[] = [[], [0], new Uint8Array(15), new Uint8Array(17), new Uint8Array(129), Array(16).fill(-1), Array(16).fill(256), Array(16).fill(0.5), Array(16).fill('0'), Array(16), '0000000000000000', null];
+    const invalid: unknown[] = [[], [0], new Uint8Array(15), new Uint8Array(17), new Uint8Array(129), new Uint8Array(144), Array(16).fill(-1), Array(16).fill(256), Array(16).fill(0.5), Array(16).fill('0'), Array(16), '0000000000000000', null];
     for (const bit of [0, 1] as const) {
       for (const input of invalid) {
         vi.mocked(ecbEncryptBlock).mockClear();
@@ -161,6 +175,23 @@ describe('AES Challenge independent checker', () => {
     const game = await createAesAttackGame(fixture(0, new Uint8Array(16)));
     expect((await game.finish(0)).won).toBe(true);
     expect(() => game.finish(0)).toThrow('already ended');
+  });
+
+  it('control without the repeated-block idea wins only the random-world games', async () => {
+    // Two different plaintext blocks: AES is a permutation, so real ECB never
+    // repeats them, and the control returns 0 in every game. It wins exactly
+    // the games whose hidden bit is 0, which is half of them on average.
+    const different = Uint8Array.from({ length: 32 }, (_, i) => i);
+    const schedule: ChallengeBit[] = [1, 0, 1, 1, 0, 0, 1, 0];
+    const results: boolean[] = [];
+    for (const bit of schedule) {
+      const game = await createAesAttackGame(fixture(bit, new Uint8Array(16).fill(bit + 40), [Uint8Array.from({ length: 32 }, (_, i) => 255 - i)]));
+      const c = await encrypt(game, different);
+      const guess: ChallengeBit = c.slice(0, 16).every((byte, index) => byte === c[index + 16]) ? 1 : 0;
+      expect(guess).toBe(0);
+      results.push((await game.finish(guess)).won);
+    }
+    expect(results).toEqual(schedule.map((bit) => bit === 0));
   });
 
   it('independent reference and inverse rules score both worlds including accidental equality', async () => {

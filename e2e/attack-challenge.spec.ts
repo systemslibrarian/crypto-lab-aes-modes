@@ -289,3 +289,46 @@ test('AES response-dependent abstention cannot report the selected twenty wins a
   await expect(page.locator('#student-batches-failed')).toHaveText('1');
   await expect(page.locator('#student-export')).toBeDisabled();
 });
+
+test('a Share my solution link opens the Challenge tab with the shared program', async ({ page }) => {
+  await page.goto('about:blank');
+  await assertThisLab(page, './#challenge');
+  const source = 'def adversary(oracle) -> int:\n    return 1  # shared program\n';
+  await page.locator('#student-code').fill(source);
+  await page.locator('#student-share').click();
+  const link = await page.locator('#student-share-link').inputValue();
+  expect(new URL(link).hash).toMatch(/^#share=/);
+  await page.goto('about:blank');
+  await assertThisLab(page, link);
+  await expect(page.locator('#tab-challenge')).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('#panel-ecb')).toBeHidden();
+  await expect(page.locator('#challenge')).toBeVisible();
+  await expect(page.locator('#student-code')).toHaveValue(source);
+  await expect(page.locator('#student-share-status')).toContainText('Loaded a shared program');
+  await expect(page.locator('#challenge .challenge-title-row')).toBeInViewport();
+  expect(new URL(page.url()).hash).toMatch(/^#share=/);
+});
+
+test('FAIL-CLOSED: a Python program cannot catch a refused query and still score, as in the kit', async ({ page }) => {
+  test.setTimeout(240_000);
+  await page.goto('about:blank');
+  await assertThisLab(page, './#challenge');
+  const caught = (body: string): string => `def adversary(oracle) -> int:\n    try:\n${body}    except Exception:\n        pass\n    return 1\n`;
+  for (const [source, message] of [
+    [caught('        oracle.encrypt(b"x")\n'), 'Send 16–128 bytes, in multiples of 16. This game does not add padding.'],
+    [caught('        for _ in range(9):\n            oracle.encrypt(bytes(16))\n'), 'This game permits at most 8 oracle queries.'],
+    [caught('        oracle.encrypt("0" * 16)\n'), 'oracle.encrypt expects bytes (in JavaScript: an array or Uint8Array).'],
+  ]) {
+    await page.locator('#student-code').fill(source!);
+    await page.locator('#student-step').click();
+    await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'error', { timeout: 120_000 });
+    await expect(page.locator('#student-state')).toContainText(message!);
+    await expect(page.locator('#student-completed')).toHaveText('0');
+    await expect(page.locator('#student-errors')).toHaveText('1');
+  }
+  // The kit accepts these two as well: a list of byte values, and True for 1.
+  await page.locator('#student-code').fill('def adversary(oracle) -> int:\n    oracle.encrypt([0] * 32)\n    return True\n');
+  await page.locator('#student-step').click();
+  await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'step', { timeout: 120_000 });
+  await expect(page.locator('#student-trial')).toContainText('The program returned 1');
+});

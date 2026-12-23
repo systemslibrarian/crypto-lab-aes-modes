@@ -11,7 +11,7 @@ interface QueryRecord { input: number[]; output: number[] }
 export interface AesAttackOptions { readonly randomBytes?: EntropySource }
 
 function messageBytes(value: unknown): Uint8Array {
-  if (!(value instanceof Uint8Array) && !Array.isArray(value)) throw new Error('oracle.encrypt expects an array or Uint8Array.');
+  if (!(value instanceof Uint8Array) && !Array.isArray(value)) throw new Error('oracle.encrypt expects bytes (in JavaScript: an array or Uint8Array).');
   if (value.length < 16 || value.length > 128 || value.length % 16 !== 0) {
     throw new Error('Send 16–128 bytes, in multiples of 16. This game does not add padding.');
   }
@@ -102,7 +102,7 @@ export async function createAesAttackGame(options: AesAttackOptions = {}): Promi
       return {
         won,
         title: won ? 'GUESS MATCHED THE WORLD' : 'GUESS DID NOT MATCH',
-        detail: `The program returned ${guess}; the hidden bit was ${bit} (${bit === 1 ? 'real AES-ECB' : 'uniform random strings'}).`,
+        detail: `The program returned ${guess}; the hidden bit was ${bit} (${bit === 1 ? 'real AES-ECB' : 'random bytes'}).`,
         distinguishing: { bit, guess },
         queries: queries.map((entry) => ({ input: hex(entry.input), output: hex(entry.output) })),
         record: { exercise: 'aes-ecb', bit, guess, won, queries: queries.map((entry) => ({ input: entry.input.slice(), output: entry.output.slice() })) },

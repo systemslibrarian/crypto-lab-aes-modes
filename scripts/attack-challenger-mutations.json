@@ -219,6 +219,118 @@
           "replace": "} catch (cause) { throw fail(bit === 0 ? new TypeError('Random-world validation failed.') : cause); }"
         }
       ]
+    },
+    {
+      "id": "empty-message-accepted",
+      "description": "Accept a message shorter than one block when its length is a multiple of 16 (the empty message).",
+      "owner": {
+        "kind": "unit",
+        "file": "src/attack-challenge/game.test.ts",
+        "title": "refuses invalid inputs before cryptographic work and makes caught violations fatal"
+      },
+      "patches": [
+        {
+          "file": "src/attack-challenge/game.ts",
+          "find": "value.length < 16",
+          "replace": "value.length < 0"
+        }
+      ]
+    },
+    {
+      "id": "oversized-message-accepted",
+      "description": "Accept nine whole blocks (144 bytes), above the 128-byte limit.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/attack-challenge/game.test.ts",
+        "title": "refuses invalid inputs before cryptographic work and makes caught violations fatal"
+      },
+      "patches": [
+        {
+          "file": "src/attack-challenge/game.ts",
+          "find": "value.length > 128",
+          "replace": "value.length > 144"
+        }
+      ]
+    },
+    {
+      "id": "partial-block-accepted",
+      "description": "Accept messages that are not a whole number of 16-byte blocks.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/attack-challenge/game.test.ts",
+        "title": "refuses invalid inputs before cryptographic work and makes caught violations fatal"
+      },
+      "patches": [
+        {
+          "file": "src/attack-challenge/game.ts",
+          "find": "value.length % 16 !== 0",
+          "replace": "value.length % 1 !== 0"
+        }
+      ]
+    },
+    {
+      "id": "pending-query-scored",
+      "description": "Score a guess while an oracle query is still pending.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/attack-challenge/game.test.ts",
+        "title": "rejects pending queries invalid guesses and scoring a game twice"
+      },
+      "patches": [
+        {
+          "file": "src/attack-challenge/game.ts",
+          "find": "if (pending !== 0)",
+          "replace": "if (pending < 0)"
+        }
+      ]
+    },
+    {
+      "id": "guess-two-accepted",
+      "description": "Accept the number 2 as a guess.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/attack-challenge/game.test.ts",
+        "title": "rejects pending queries invalid guesses and scoring a game twice"
+      },
+      "patches": [
+        {
+          "file": "src/attack-challenge/game.ts",
+          "find": "if (raw !== 0 && raw !== 1) throw fail(new Error('attack(oracle) must return the number 0 or 1.'));\n    return raw;",
+          "replace": "if (raw !== 0 && raw !== 1 && raw !== 2) throw fail(new Error('attack(oracle) must return the number 0 or 1.'));\n    return raw as ChallengeBit;"
+        }
+      ]
+    },
+    {
+      "id": "finished-game-rescored",
+      "description": "Let one game be scored twice.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/attack-challenge/game.test.ts",
+        "title": "rejects pending queries invalid guesses and scoring a game twice"
+      },
+      "patches": [
+        {
+          "file": "src/attack-challenge/game.ts",
+          "find": "closed = true;\n      const won = guess === bit;",
+          "replace": "const won = guess === bit;"
+        }
+      ]
+    },
+    {
+      "id": "fractional-byte-accepted",
+      "description": "Accept a message byte that is not a whole number, such as 0.5.",
+      "owner": {
+        "kind": "unit",
+        "file": "src/attack-challenge/game.test.ts",
+        "title": "refuses invalid inputs before cryptographic work and makes caught violations fatal"
+      },
+      "patches": [
+        {
+          "file": "src/attack-challenge/game.ts",
+          "find": "!Number.isInteger(byte) || ",
+          "replace": ""
+        }
+      ]
     }
   ]
 }

@@ -109,7 +109,7 @@ describe('AES null-control observable contract', () => {
   });
 
   it('null control exposes identical exact invalid-input and ninth-query error types and messages in both worlds', async () => {
-    const typeMessage = 'oracle.encrypt expects an array or Uint8Array.';
+    const typeMessage = 'oracle.encrypt expects bytes (in JavaScript: an array or Uint8Array).';
     const lengthMessage = 'Send 16–128 bytes, in multiples of 16. This game does not add padding.';
     const byteMessage = 'Every message byte must be an integer from 0 through 255.';
     const cases: Array<{ label: string; input: unknown; message: string; validQueries?: number }> = [

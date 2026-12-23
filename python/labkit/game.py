@@ -1,11 +1,23 @@
-"""Native AES-ECB challenger matching the browser experiment semantics."""
+"""Native AES-ECB challenger matching the browser experiment semantics.
 
+For this classroom game only. AES comes from the maintained `cryptography`
+package; it is not reimplemented here.
+"""
+
+import math
 import secrets
 
 from cryptography.hazmat.primitives.ciphers import Cipher, algorithms, modes
 
 
 QUERY_LIMIT = 8
+
+# The same refusal texts as the page (src/attack-challenge/game.ts).
+TYPE_MESSAGE = "oracle.encrypt expects bytes (in JavaScript: an array or Uint8Array)."
+LENGTH_MESSAGE = "Send 16–128 bytes, in multiples of 16. This game does not add padding."
+BYTE_MESSAGE = "Every message byte must be an integer from 0 through 255."
+LIMIT_MESSAGE = "This game permits at most 8 oracle queries."
+GUESS_MESSAGE = "adversary(oracle) must return the number 0 or 1."
 
 
 class GameError(Exception):
@@ -17,13 +29,30 @@ def aes_ecb_encrypt(key, message):
     return encryptor.update(message) + encryptor.finalize()
 
 
+def _byte(value):
+    """One list item, decided as the page decides it: a whole number from 0 to 255."""
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise GameError(BYTE_MESSAGE)
+    if isinstance(value, float) and not (math.isfinite(value) and value.is_integer()):
+        raise GameError(BYTE_MESSAGE)
+    if not 0 <= value <= 255:
+        raise GameError(BYTE_MESSAGE)
+    return int(value)
+
+
 def _message_bytes(value):
-    if not isinstance(value, (bytes, bytearray, memoryview)):
-        raise GameError("oracle.encrypt expects bytes.")
-    message = bytes(value)
+    """Accept what the page accepts from Python: bytes, or a list or tuple of byte values."""
+    if isinstance(value, (bytes, bytearray, memoryview)):
+        message = bytes(value)
+    elif isinstance(value, (list, tuple)):
+        message = value
+    else:
+        raise GameError(TYPE_MESSAGE)
     if len(message) < 16 or len(message) > 128 or len(message) % 16:
-        raise GameError("Send 16–128 bytes in whole 16-byte blocks.")
-    return message
+        raise GameError(LENGTH_MESSAGE)
+    if isinstance(message, bytes):
+        return message
+    return bytes(_byte(item) for item in message)
 
 
 class AesEcbGame:
@@ -48,7 +77,7 @@ class AesEcbGame:
             self._available()
             message = _message_bytes(value)
             if self._queries >= QUERY_LIMIT:
-                raise GameError("This game permits at most 8 oracle queries.")
+                raise GameError(LIMIT_MESSAGE)
             self._queries += 1
             real = aes_ecb_encrypt(self._key, message)
             random_reply = self._random_bytes(len(message))
@@ -62,7 +91,7 @@ class AesEcbGame:
     def finish(self, guess):
         self._available()
         if type(guess) is not int or guess not in (0, 1):
-            self._failure = GameError("adversary(oracle) must return the number 0 or 1.")
+            self._failure = GameError(GUESS_MESSAGE)
             raise self._failure
         self._closed = True
         return guess == self._bit

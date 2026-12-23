@@ -1634,6 +1634,8 @@ body {
   scroll-margin-top: 90px;
 }
 [data-theme="dark"] #challenge { --student-accent-ink: #0f172a; }
+/* Cascadia Code and Fira Code draw -> and == as one sign, which a beginner cannot type. */
+#challenge, #challenge :is(#student-code, input, select, pre, code) { font-variant-ligatures: none; }
 
 .challenge-callout,
 .lecture-reading {

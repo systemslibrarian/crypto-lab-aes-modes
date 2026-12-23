@@ -10,11 +10,11 @@ This is the real-vs-random-string (IND$-CPA) experiment described in the tab. Ea
 | --- | --- |
 | Real world, `b = 1` | Each block is encrypted with AES-128 under the same key, in ECB mode. There is no padding. |
 | Random world, `b = 0` | Each query receives a fresh independent uniform byte string of the matching length, including when a message is repeated. |
-| Input | Python `bytes` containing 16–128 bytes, with length a multiple of 16. The retained JavaScript mode accepts an integer array or `Uint8Array` under the same bounds. |
+| Input | Python `bytes` (or a list of byte values) containing 16–128 bytes, with length a multiple of 16. The retained JavaScript mode accepts an integer array or `Uint8Array` under the same bounds. |
 | Oracle | Python calls `oracle.encrypt(message)` synchronously and receives `bytes`. JavaScript calls `await oracle.encrypt(message)` and receives a `Uint8Array`. |
 | Query budget | At most eight valid calls per game. |
 | Final result | `adversary(oracle) -> int` returns the integer `1` for real ciphertexts or `0` for random strings. The JavaScript form returns the same two numeric values. |
-| Trial independence | Each game has a fresh key, bit, and isolated execution context. |
+| Trial independence | Each game has a fresh key and bit, and runs the program again from the start (see section 2). |
 | Reveal | The transcript and hidden bit appear only after the program returns its guess. The program never receives the reveal or the private key. |
 
 The key displayed in the visual ECB panel belongs to a separate demonstration. Changing that panel's key, message, or mode does not choose this challenger's key or hidden bit. The challenge does not use the padded `ecbEncrypt` message helper: its adapter calls the lab's existing `ecbEncryptBlock` for each complete block.
@@ -39,9 +39,9 @@ Python is selected by default. The editor expects this executable entry point:
 
 ```python
 def adversary(oracle) -> int:
-    # Choose an allowed message and inspect the returned bytes.
-    ciphertext = oracle.encrypt(bytes(32))
-    # Replace this blind guess with your decision rule.
+    # Return 1 for real AES-ECB, or 0 for random strings.
+    # oracle.encrypt(message) accepts 16–128 bytes in whole 16-byte blocks.
+    # TODO: query the oracle and test a property the real world has.
     return 0
 ```
 
@@ -49,7 +49,7 @@ The starter deliberately contains no attack logic. The permitted JavaScript togg
 
 Use **Step one game** to inspect one committed guess and its transcript. A step is a debugging run, not a batch estimate. The world is revealed after the return; using the next game's fresh key and bit prevents the previous reveal from answering the next challenge.
 
-Every Python game runs in a fresh isolated Worker. The retained JavaScript harness also isolates each game. The deadline is enforced from outside the execution context: four seconds for Python and two seconds for JavaScript. The runtime supplies only the game's declared oracle. It is a public practice environment, with visible reference answers and source, rather than a private assessment boundary.
+Every game runs the program again from the start. A Python game gets a fresh namespace in an isolated worker; that worker is reused between games because Python takes seconds to start, and it is restarted after an error or a timeout. A JavaScript game gets a new isolated worker. The deadline is enforced from outside the program: four seconds for Python and two seconds for JavaScript. The runtime supplies only the game's declared oracle. It is a public practice environment, with visible reference answers and source, rather than a private assessment boundary.
 
 ## 3. Work out the exact probability
 
@@ -71,7 +71,7 @@ For a useful control, return a constant bit without making a query. Under a fair
 
 ## 4. Commit a batch and interpret the result
 
-The workspace defaults to 200 games and permits preset batches from 10 through 1,000 games. Enter an optional prediction, choose the batch size, and run the full batch. A completed batch reports its wins, losses, success estimate, signed normalized advantage `2p̂ − 1`, and a 95% Wilson interval. The interval describes uncertainty in a fixed experiment; it is not a proof of a security definition.
+The workspace defaults to 100 games and permits preset batches from 10 through 1,000 games. Enter an optional prediction, choose the batch size, and run the full batch. A completed batch reports its wins, losses, success estimate, signed normalized advantage `2p̂ − 1`, and a 95% Wilson interval. The interval describes uncertainty in a fixed experiment; it is not a proof of a security definition.
 
 The per-world table displays all four counts, with the number of real and random games as explicit denominators. It also reports the signed conditional difference:
 
