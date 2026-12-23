@@ -35,7 +35,7 @@ The shared workspace supports a single stepped game, a preset batch, an optional
 
 See the **[worksheet and game contract](docs/attack-challenge.md)** for the probability derivation, the distinction between the two empirical advantage calculations, failure examples, and suggested hand-in questions. Download `aes-modes-python-kit.zip` from the panel to run the same game with `cryptography` on your own computer: its program gets an oracle with `encrypt` and nothing else, and it refuses the same messages and answers as the page. Its own tests run with `cd python && python -m unittest discover -s tests`; the Pages workflow does not run them. A “Share my solution” link (`#share=…`) opens the Challenge tab with the shared program. This first Challenge covers ECB only; the other mode tabs remain visual experiments.
 
-The editor, isolated execution runtime, batch accounting, reading renderer, and presentation come from shared release `2026.12.10.1` in the canonical root package `crypto-lab-hidden-bit`, pinned to public commit [`b70969fc88ded0ca8c983a9d1874f720072fbbd8`](https://github.com/systemslibrarian/crypto-lab-hidden-bit/commit/b70969fc88ded0ca8c983a9d1874f720072fbbd8). Pyodide is pinned to `314.0.8`, copied into this lab's build, and loaded only on first Python Run. This lab owns the AES challenger and its independent tests. See [the shared package contract](https://github.com/systemslibrarian/crypto-lab-hidden-bit/blob/b70969fc88ded0ca8c983a9d1874f720072fbbd8/docs/shared-package.md) for the supported imports and upgrade process.
+The editor, isolated execution runtime, batch accounting, reading notes, and presentation come from shared release `2026.12.10.1` in the canonical root package `crypto-lab-hidden-bit`, pinned to public commit [`b70969fc88ded0ca8c983a9d1874f720072fbbd8`](https://github.com/systemslibrarian/crypto-lab-hidden-bit/commit/b70969fc88ded0ca8c983a9d1874f720072fbbd8). Pyodide is pinned to `314.0.8`, copied into this lab's build, and loaded only on first Python Run. This lab owns the AES challenger and its independent tests. See [the shared package contract](https://github.com/systemslibrarian/crypto-lab-hidden-bit/blob/b70969fc88ded0ca8c983a9d1874f720072fbbd8/docs/shared-package.md) for the supported imports and upgrade process.
 
 ### Shared runner updates require review
 
@@ -70,11 +70,24 @@ EFAIL (USENIX Security 2018, §§3.2, 5.3.1) exploited CFB malleability where em
 
 ## Primary Sources
 
-- **ECB and mode comparison.** National Institute of Standards and Technology (US), “Advanced Encryption Standard (AES),” FIPS 197, updated 2023. [doi:10.6028/nist.fips.197-upd1](https://doi.org/10.6028/nist.fips.197-upd1). M. J. Dworkin, “Recommendation for Block Cipher Modes of Operation: Methods and Techniques,” NIST Special Publication 800-38A, 2001. [doi:10.6028/nist.sp.800-38a](https://doi.org/10.6028/nist.sp.800-38a).
-- **CBC composition and predictable IVs.** Mihir Bellare and Chanathip Namprempre, “Authenticated Encryption: Relations among Notions and Analysis of the Generic Composition Paradigm,” Journal of Cryptology 21(4), 2008, pp. 469–491. [doi:10.1007/s00145-008-9026-x](https://doi.org/10.1007/s00145-008-9026-x). M. Bellare, A. Desai, E. Jokipii and P. Rogaway, “A Concrete Security Treatment of Symmetric Encryption,” Proceedings 38th Annual Symposium on Foundations of Computer Science, 1997, pp. 394–403. [doi:10.1109/SFCS.1997.646128](https://doi.org/10.1109/SFCS.1997.646128).
-- **GCM and the forbidden attack.** M. J. Dworkin, “Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC,” NIST Special Publication 800-38D, 2007. [doi:10.6028/nist.sp.800-38d](https://doi.org/10.6028/nist.sp.800-38d). Hanno Böck, Aaron Zauner, Sean Devlin, Juraj Somorovsky and Philipp Jovanovic, “Nonce-Disrespecting Adversaries: Practical Forgery Attacks on GCM in TLS,” 10th USENIX Workshop on Offensive Technologies (WOOT 16), 2016. [Official source (no DOI)](https://www.usenix.org/conference/woot16/workshop-program/presentation/bock).
-- **CCM.** M. J. Dworkin, “Recommendation for Block Cipher Modes of Operation: The CCM Mode for Authentication and Confidentiality,” NIST Special Publication 800-38C, 2004, errata update 2007. [doi:10.6028/nist.sp.800-38c](https://doi.org/10.6028/nist.sp.800-38c).
-- **Padding oracle.** John Black and Hector Urtubia, “Side-Channel Attacks on Symmetric Encryption Schemes: The Case for Authenticated Encryption,” 11th USENIX Security Symposium, 2002, pp. 327–338. [Official source (no DOI)](https://www.usenix.org/conference/11th-usenix-security-symposium/side-channel-attacks-symmetric-encryption-schemes-case).
+<!-- BEGIN GENERATED FURTHER READING -->
+
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
+- **ECB.** National Institute of Standards and Technology (US), “Advanced Encryption Standard (AES),” FIPS 197, updated 2023. [doi:10.6028/nist.fips.197-upd1](https://doi.org/10.6028/nist.fips.197-upd1). ECB: The AES standard defines the fixed 128-bit block transformation used here.
+- **ECB, CBC, CTR, OFB, CFB, Challenge.** M. J. Dworkin, “Recommendation for Block Cipher Modes of Operation: Methods and Techniques,” NIST Special Publication 800-38A, 2001. [doi:10.6028/nist.sp.800-38a](https://doi.org/10.6028/nist.sp.800-38a). ECB: Section 6.1 defines ECB and the equal-plaintext-block relation the exhibit reveals. CBC: Section 6.2 and Appendices C–D specify CBC’s unpredictable-IV condition and error propagation. CTR: Appendix B explains why complete counter blocks must be unique and how reuse repeats keystream. OFB: Section 6.4 traces the feedback chain and requires a unique IV for each execution under a key. CFB: Section 6.3 and Appendix D connect the feedback segment size with error propagation. Challenge: The ECB definition supplies the deterministic repeated-block event used by the distinguisher.
+- **CBC, Padding oracle.** Mihir Bellare and Chanathip Namprempre, “Authenticated Encryption: Relations among Notions and Analysis of the Generic Composition Paradigm,” Journal of Cryptology 21(4), 2008, pp. 469–491. [doi:10.1007/s00145-008-9026-x](https://doi.org/10.1007/s00145-008-9026-x). CBC: Section 4.3 states the assumptions behind independent-key Encrypt-then-MAC over the complete encryption output. Padding oracle: The Encrypt-then-MAC result explains why verification must precede decryption and padding handling.
+- **GCM, GCM forbidden attack.** M. J. Dworkin, “Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC,” NIST Special Publication 800-38D, 2007. [doi:10.6028/nist.sp.800-38d](https://doi.org/10.6028/nist.sp.800-38d). GCM: Sections 7–8 and Appendices A–B define the full GHASH input, nonce requirements and finite authentication assurance. GCM forbidden attack: Appendix A explains that repeating an IV under one key will likely reveal the hash subkey H, after which an adversary can compute a valid tag for any substitute ciphertext and so control the decrypted plaintext.
+- **GCM forbidden attack.** Hanno Böck, Aaron Zauner, Sean Devlin, Juraj Somorovsky and Philipp Jovanovic, “Nonce-Disrespecting Adversaries: Practical Forgery Attacks on GCM in TLS,” 10th USENIX Workshop on Offensive Technologies (WOOT 16), 2016. [Official source (no DOI)](https://www.usenix.org/conference/woot16/workshop-program/presentation/bock). GCM forbidden attack: Section 3 derives the repeated-mask polynomial and explains why general captures may leave several candidates for H.
+- **CCM.** M. J. Dworkin, “Recommendation for Block Cipher Modes of Operation: The CCM Mode for Authentication and Confidentiality,” NIST Special Publication 800-38C, 2004, errata update 2007. [doi:10.6028/nist.sp.800-38c](https://doi.org/10.6028/nist.sp.800-38c). CCM: Appendix A ties nonce length to the payload limit and defines the associated-data length encodings.
+- **Padding oracle.** John Black and Hector Urtubia, “Side-Channel Attacks on Symmetric Encryption Schemes: The Case for Authenticated Encryption,” 11th USENIX Security Symposium, 2002, pp. 327–338. [Official source (no DOI)](https://www.usenix.org/conference/11th-usenix-security-symposium/side-channel-attacks-symmetric-encryption-schemes-case). Padding oracle: Section 3 gives the CBC padding-validity attack and its query-cost improvement.
+- **CBC, Challenge.** M. Bellare, A. Desai, E. Jokipii and P. Rogaway, “A Concrete Security Treatment of Symmetric Encryption,” Proceedings 38th Annual Symposium on Foundations of Computer Science, 1997, pp. 394–403. [doi:10.1109/SFCS.1997.646128](https://doi.org/10.1109/SFCS.1997.646128). CBC: Section 4.3 shows why a predictable next CBC IV enables chosen-plaintext compensation. Challenge: The paper’s real-or-random definition provides a framework to compare with this lab’s separately defined uniform-ciphertext world.
+- **Secondary explanation.** CEO Economy (10 December 2026). [AES and SHA-2, the other half of encryption](https://ceoeconomy.com/article/aes-sha-symmetric-encryption-hashing-explained-quantum-grover). The standard and original research above support the technical claims.
+
+<!-- END GENERATED FURTHER READING -->
+
+The list lives in `src/reading.json`; `npm run reading:write` writes it here and
+into the page, and `docs/doi-verification.json` holds one bibliographic record per DOI.
 
 ## Correctness & Tests
 
@@ -122,11 +135,15 @@ npm run dev
 
 ## Related Demos
 
-- [crypto-lab-shadow-vault](https://systemslibrarian.github.io/crypto-lab-shadow-vault/) — ChaCha20-Poly1305 AEAD as an AES-GCM alternative.
-- [crypto-lab-iron-letter](https://systemslibrarian.github.io/crypto-lab-iron-letter/) — hybrid public-key encryption wrapping AES-256-GCM.
-- [crypto-lab-iron-serpent](https://systemslibrarian.github.io/crypto-lab-iron-serpent/) — the Serpent block cipher, an AES finalist.
-- [crypto-lab-ascon](https://systemslibrarian.github.io/crypto-lab-ascon/) — lightweight AEAD for constrained devices.
-- [crypto-lab-padding-oracle](https://systemslibrarian.github.io/crypto-lab-padding-oracle/) — the CBC padding oracle attack in depth.
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [Padding Oracle](https://systemslibrarian.github.io/crypto-lab-padding-oracle/)
+- [Shadow Vault](https://systemslibrarian.github.io/crypto-lab-shadow-vault/)
+- [Ascon](https://systemslibrarian.github.io/crypto-lab-ascon/)
+- [Iron Letter](https://systemslibrarian.github.io/crypto-lab-iron-letter/)
+- [Iron Serpent](https://systemslibrarian.github.io/crypto-lab-iron-serpent/)
+
+<!-- END GENERATED RELATED DEMOS -->
 
 ---
 

@@ -119,8 +119,17 @@ export function initTabs(): void {
     if (moveFocus) tab.focus();
   }
 
+  /** Bring the panel a tab opened to just under the sticky top bar (scroll-margin-top in main.css). */
+  function showPanelTop(tab: HTMLButtonElement): void {
+    document.getElementById(tab.getAttribute('aria-controls') ?? '')?.scrollIntoView({ block: 'start' });
+  }
+
   tabs.forEach(tab => {
-    tab.addEventListener('click', () => activateTab(tab));
+    tab.addEventListener('click', (e) => {
+      activateTab(tab);
+      // A pointer click only: Enter, Space and the arrow keys (detail 0) leave the focused tab in view.
+      if (e.detail > 0) showPanelTop(tab);
+    });
 
     tab.addEventListener('keydown', (e: KeyboardEvent) => {
       const tabArr = Array.from(tabs);
@@ -163,7 +172,11 @@ export function initTabs(): void {
 
   window.addEventListener('hashchange', () => {
     const tab = fromHash();
-    if (tab) activateTab(tab, false, false);
+    if (!tab) return;
+    activateTab(tab, false, false);
+    // The browser looked for the target while its panel was still hidden, so go there now
+    // (the Challenge callout above the strip is such a link). A #tab-… address stays at its tab.
+    if (location.hash !== `#${tab.id}`) showPanelTop(tab);
   });
 
   // Preserve the ordinary arrival state; a classroom fragment opens its panel.

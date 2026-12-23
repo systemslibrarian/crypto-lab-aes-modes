@@ -12,7 +12,7 @@ const dois = [
 
 test('Further reading is initially visible outside main with pinned links in order', async ({ page }) => {
   await assertThisLab(page, './');
-  const reading = page.locator('#lecture-reading');
+  const reading = page.locator('#further-reading');
   await expect(reading).toBeVisible();
   await expect(reading.getByRole('heading', { name: 'Further reading' })).toBeVisible();
   expect(await reading.evaluate((element) => element.closest('main') === null)).toBe(true);
@@ -23,6 +23,13 @@ test('Further reading is initially visible outside main with pinned links in ord
     await expect(links.nth(index)).toHaveAttribute('href', `https://doi.org/${dois[index]}`);
   }
   await expect(reading.locator('a', { hasText: 'Official source (no DOI)' })).toHaveCount(2);
+  // The secondary explanation moved here from the "Why This Matters" box; it is the last entry.
+  await expect(reading.locator('a').last()).toHaveText('AES and SHA-2, the other half of encryption');
+  await expect(reading.locator('a').last()).toHaveAttribute('href', 'https://ceoeconomy.com/article/aes-sha-symmetric-encryption-hashing-explained-quantum-grover');
+  // The page ends with Further reading, Related demos and the verse, in this order.
+  await expect(page.locator('main ~ *')).toHaveCount(3);
+  await expect(page.locator('main + #further-reading + nav.related-demos + footer.scripture-footer')).toBeVisible();
+  await expect(page.locator('.related-demos a')).toHaveText(['Padding Oracle', 'Shadow Vault', 'Ascon', 'Iron Letter', 'Iron Serpent']);
 
   await page.locator('#tab-challenge').click();
   await expect(page.locator('#challenge')).toBeVisible();

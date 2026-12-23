@@ -105,7 +105,7 @@ Include:
 
 ## Implementation and verification
 
-The shared editor, runtime, batch controller, reading renderer, and presentation are imported from shared release `2026.12.10.1` in the canonical `crypto-lab-hidden-bit/experiments` package, pinned at `b70969fc88ded0ca8c983a9d1874f720072fbbd8`. The AES challenger remains in this repository, in `src/attack-challenge/game.ts`. The package's source and installation contract are documented [in Hidden Bit](https://github.com/systemslibrarian/crypto-lab-hidden-bit/blob/b70969fc88ded0ca8c983a9d1874f720072fbbd8/docs/shared-package.md).
+The shared editor, runtime, batch controller, reading notes, and presentation are imported from shared release `2026.12.10.1` in the canonical `crypto-lab-hidden-bit/experiments` package, pinned at `b70969fc88ded0ca8c983a9d1874f720072fbbd8`. The AES challenger remains in this repository, in `src/attack-challenge/game.ts`. The package's source and installation contract are documented [in Hidden Bit](https://github.com/systemslibrarian/crypto-lab-hidden-bit/blob/b70969fc88ded0ca8c983a9d1874f720072fbbd8/docs/shared-package.md).
 
 The adapter is checked against independent Node AES-ECB for all allowed block counts, and an exact AES vector is checked through the production browser UI. Deterministic schedules exercise both worlds and all four committed guess/bit pairs. Required challenger mutations deliberately invert scoring, reuse keys or random replies, skip branch work, append an extra block, loosen bounds, or forget earlier errors. A mutation is killed only when it builds and its own named assertion fails, followed by exact restoration and the same assertion passing again.
 
