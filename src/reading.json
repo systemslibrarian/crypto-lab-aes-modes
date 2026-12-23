@@ -24,6 +24,14 @@
     "note": "CBC: Section 4.3 states the assumptions behind independent-key Encrypt-then-MAC over the complete encryption output. Padding oracle: The Encrypt-then-MAC result explains why verification must precede decryption and padding handling."
   },
   {
+    "label": "GCM",
+    "citation": "David A. McGrew and John Viega, “The Security and Performance of the Galois/Counter Mode (GCM) of Operation,” Progress in Cryptology — INDOCRYPT 2004, 2004, pp. 343–355.",
+    "doi": "10.1007/978-3-540-30556-9_27",
+    "catalogId": "EP2004-0193",
+    "checkedUtc": "2026-12-23",
+    "note": "GCM: Analyses the security and performance of Galois/Counter Mode, which this panel runs as CTR encryption with GHASH authentication."
+  },
+  {
     "label": "GCM, GCM forbidden attack",
     "citation": "M. J. Dworkin, “Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC,” NIST Special Publication 800-38D, 2007.",
     "doi": "10.6028/nist.sp.800-38d",
@@ -51,6 +59,22 @@
     "note": "CCM: Appendix A ties nonce length to the payload limit and defines the associated-data length encodings."
   },
   {
+    "label": "CCM, GCM forbidden attack",
+    "citation": "Mathy Vanhoef and Frank Piessens, “Key Reinstallation Attacks: Forcing Nonce Reuse in WPA2,” Proceedings of the 2017 ACM SIGSAC Conference on Computer and Communications Security, 2017, pp. 1313–1328.",
+    "doi": "10.1145/3133956.3134027",
+    "catalogId": "CL10394",
+    "checkedUtc": "2026-12-23",
+    "note": "CCM: Tricks Wi-Fi devices into reinstalling a key, which resets its packet nonce; against AES-CCMP the attacker can then replay and decrypt, but not forge, packets. GCM forbidden attack: Against GCMP the same forced nonce reuse also lets packets be forged."
+  },
+  {
+    "label": "Padding oracle",
+    "citation": "Serge Vaudenay, “Security Flaws Induced by CBC Padding — Applications to SSL, IPSEC, WTLS...,” Advances in Cryptology — EUROCRYPT 2002, 2002, pp. 534–545.",
+    "doi": "10.1007/3-540-46035-7_35",
+    "catalogId": "CL18840",
+    "checkedUtc": "2026-12-23",
+    "note": "Padding oracle: Shows security flaws induced by CBC padding, with applications to SSL, IPsec and WTLS; the Oracle tab attacks the same CBC padding, one byte at a time."
+  },
+  {
     "label": "Padding oracle",
     "citation": "John Black and Hector Urtubia, “Side-Channel Attacks on Symmetric Encryption Schemes: The Case for Authenticated Encryption,” 11th USENIX Security Symposium, 2002, pp. 327–338.",
     "doi": null,
@@ -60,6 +84,14 @@
     "catalogId": "CL1531",
     "checkedUtc": "2026-12-10",
     "note": "Padding oracle: Section 3 gives the CBC padding-validity attack and its query-cost improvement."
+  },
+  {
+    "label": "Padding oracle",
+    "citation": "Nadhem J. AlFardan and Kenneth G. Paterson, “Lucky Thirteen: Breaking the TLS and DTLS Record Protocols,” 2013 IEEE Symposium on Security and Privacy, 2013, pp. 526–540.",
+    "doi": "10.1109/sp.2013.42",
+    "catalogId": "CL18460",
+    "checkedUtc": "2026-12-23",
+    "note": "Padding oracle: Recovers plaintext from TLS and DTLS records by a timing analysis of decryption processing, tested against implementations including OpenSSL: the Lucky 13 incident the CBC and Oracle panels name."
   },
   {
     "label": "CBC, Challenge",

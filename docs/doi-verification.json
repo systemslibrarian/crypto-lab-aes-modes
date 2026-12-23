@@ -1,6 +1,6 @@
 {
   "checkedUtc": "2026-12-10",
-  "scope": "One bibliographic record per DOI in src/reading.json, taken from the citations and the 10 December 2026 Crossref check already recorded in this repository. No new lookup was made when this file was written.",
+  "scope": "One bibliographic record per DOI in src/reading.json, taken from the citations and the 10 December 2026 Crossref check already recorded in this repository. No new lookup was made when this file was written. Records whose metadataSource is an OpenAlex address were added on 23 December 2026 from that OpenAlex lookup.",
   "records": [
     {
       "doi": "10.6028/nist.fips.197-upd1",
@@ -44,6 +44,21 @@
       "checkedUtc": "2026-12-10"
     },
     {
+      "doi": "10.1007/978-3-540-30556-9_27",
+      "title": "The Security and Performance of the Galois/Counter Mode (GCM) of Operation",
+      "authors": [
+        "David A. McGrew",
+        "John Viega"
+      ],
+      "year": 2004,
+      "venue": "Progress in Cryptology — INDOCRYPT 2004",
+      "pages": "343-355",
+      "catalogId": "EP2004-0193",
+      "citation": "David A. McGrew and John Viega, “The Security and Performance of the Galois/Counter Mode (GCM) of Operation,” Progress in Cryptology — INDOCRYPT 2004, 2004, pp. 343–355.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/978-3-540-30556-9_27",
+      "checkedUtc": "2026-12-23"
+    },
+    {
       "doi": "10.6028/nist.sp.800-38d",
       "title": "Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC",
       "authors": [
@@ -68,6 +83,50 @@
       "citation": "M. J. Dworkin, “Recommendation for Block Cipher Modes of Operation: The CCM Mode for Authentication and Confidentiality,” NIST Special Publication 800-38C, 2004, errata update 2007.",
       "metadataSource": "Crossref, as recorded in this repository on 10 December 2026",
       "checkedUtc": "2026-12-10"
+    },
+    {
+      "doi": "10.1145/3133956.3134027",
+      "title": "Key Reinstallation Attacks: Forcing Nonce Reuse in WPA2",
+      "authors": [
+        "Mathy Vanhoef",
+        "Frank Piessens"
+      ],
+      "year": 2017,
+      "venue": "Proceedings of the 2017 ACM SIGSAC Conference on Computer and Communications Security",
+      "pages": "1313-1328",
+      "catalogId": "CL10394",
+      "citation": "Mathy Vanhoef and Frank Piessens, “Key Reinstallation Attacks: Forcing Nonce Reuse in WPA2,” Proceedings of the 2017 ACM SIGSAC Conference on Computer and Communications Security, 2017, pp. 1313–1328.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1145/3133956.3134027",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "doi": "10.1007/3-540-46035-7_35",
+      "title": "Security Flaws Induced by CBC Padding — Applications to SSL, IPSEC, WTLS...",
+      "authors": [
+        "Serge Vaudenay"
+      ],
+      "year": 2002,
+      "venue": "Advances in Cryptology — EUROCRYPT 2002",
+      "pages": "534-545",
+      "catalogId": "CL18840",
+      "citation": "Serge Vaudenay, “Security Flaws Induced by CBC Padding — Applications to SSL, IPSEC, WTLS...,” Advances in Cryptology — EUROCRYPT 2002, 2002, pp. 534–545.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1007/3-540-46035-7_35",
+      "checkedUtc": "2026-12-23"
+    },
+    {
+      "doi": "10.1109/sp.2013.42",
+      "title": "Lucky Thirteen: Breaking the TLS and DTLS Record Protocols",
+      "authors": [
+        "Nadhem J. AlFardan",
+        "Kenneth G. Paterson"
+      ],
+      "year": 2013,
+      "venue": "2013 IEEE Symposium on Security and Privacy",
+      "pages": "526-540",
+      "catalogId": "CL18460",
+      "citation": "Nadhem J. AlFardan and Kenneth G. Paterson, “Lucky Thirteen: Breaking the TLS and DTLS Record Protocols,” 2013 IEEE Symposium on Security and Privacy, 2013, pp. 526–540.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/sp.2013.42",
+      "checkedUtc": "2026-12-23"
     },
     {
       "doi": "10.1109/SFCS.1997.646128",
