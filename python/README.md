@@ -46,7 +46,8 @@ Write `def adversary(oracle) -> int:`.
 - The helpers `hex`, `xor`, `blocks`, `concat`, `equal`, `complement` and
   `fill` are already in scope, as on the page.
 
-The page also stops a game after 4 seconds; the kit has no time limit.
+As on the page, your program may use 4 seconds for each game. More than that
+ends the whole run too.
 
 ## Results
 
@@ -58,14 +59,15 @@ normally measure 100%.
 ## What is in the kit
 
 - `run_game.py`: plays fresh games and counts the wins.
+- `labkit/separate_process.py`: runs your program in its own Python process.
 - `labkit/game.py`: the game itself (the same rules and messages as the page).
 - `oracle.py`: makes a fresh game.
 - `starters/adversary.py`: the page's starter program.
 - `solutions/repeated_blocks.py`: the page's worked attack.
 - `fixtures/vectors.json`: published AES test vectors (FIPS 197 and NIST
   SP 800-38A) that the tests check.
-- `tests/test_kit.py`: tests of the game, the oracle and `run_game.py`.
+- `tests/`: tests of the game, the oracle and `run_game.py`.
 
-The kit runs on your computer, so it cannot stop a program from reading the
-kit's own memory. Measure your attack on the page. The kit never writes keys,
+As on the page, your program runs in its own Python process. The key and the
+hidden bit stay in the other process. The kit never writes keys,
 hidden bits or results into a file, a share link or persistent storage.
