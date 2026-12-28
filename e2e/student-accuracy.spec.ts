@@ -45,3 +45,20 @@ test('skip link reaches main before tab navigation takes focus', async ({ page, 
     .withTags(['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa']).analyze();
   expect(scan.violations).toEqual([]);
 });
+
+test('ordinary ECB preserves intentionally empty and BOM-prefixed input', async ({ page }) => {
+  await page.goto('.');
+  const input = page.locator('#ecb-plaintext');
+  const ciphertext = page.locator('#ecb-ciphertext');
+  const result = page.locator('#ecb-decrypt-output .decrypt-result.decrypt-ok');
+
+  await expect(input).toHaveValue('YELLOW SUBMARINEYELLOW SUBMARINE');
+  for (const message of ['', '\uFEFFLibrary']) {
+    await input.fill(message);
+    await page.getByRole('button', { name: 'Encrypt with ECB mode' }).click();
+    await expect(ciphertext).toHaveText(/^[a-f0-9]{32}$/u);
+    await page.getByRole('button', { name: 'Decrypt (correct key)', exact: true }).click();
+    await expect(result).toBeVisible();
+    expect(await result.textContent()).toBe(message);
+  }
+});

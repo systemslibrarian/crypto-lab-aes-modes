@@ -11,6 +11,7 @@ import {
   hexEncode,
   textToBytes,
   bytesToText,
+  plaintextBytesToText,
   pkcs7Pad,
   aesEncrypt,
   announceError,
@@ -152,8 +153,7 @@ export function mountECBPanel(): void {
         return;
       }
 
-      const text = plaintextEl.value || 'YELLOW SUBMARINEYELLOW SUBMARINE';
-      const plainBytes = textToBytes(text);
+      const plainBytes = textToBytes(plaintextEl.value);
       const padded = pkcs7Pad(plainBytes, BLOCK_SIZE);
       const ciphertext = await ecbEncrypt(currentKey, plainBytes);
 
@@ -182,7 +182,7 @@ export function mountECBPanel(): void {
       decryptOutput.hidden = false;
       decryptOutput.innerHTML = `
         <p><strong>Decrypted with correct key:</strong></p>
-        <code class="decrypt-result decrypt-ok">${escapeHtml(bytesToText(pt))}</code>
+        <code class="decrypt-result decrypt-ok">${escapeHtml(plaintextBytesToText(pt))}</code>
         <p class="decrypt-takeaway">✓ Round-trip works. But notice: ECB will also "succeed" on tampered ciphertext — there's no integrity check.</p>
       `;
     } catch (err) {

@@ -212,8 +212,8 @@
       <div class="demo-controls">
         <div class="input-group">
           <label for="ecb-plaintext">Plaintext</label>
-          <textarea id="ecb-plaintext" rows="3" placeholder="Enter plaintext (repeated patterns reveal ECB weakness)…" aria-describedby="ecb-plaintext-hint"></textarea>
-          <span id="ecb-plaintext-hint" class="hint">Try repeating a 16-character block, e.g. "YELLOW SUBMARINE" twice.</span>
+          <textarea id="ecb-plaintext" rows="3" placeholder="Enter plaintext (repeated patterns reveal ECB weakness)…" aria-describedby="ecb-plaintext-hint">YELLOW SUBMARINEYELLOW SUBMARINE</textarea>
+          <span id="ecb-plaintext-hint" class="hint">The sample repeats a 16-byte block. Clear the field to encrypt an empty message.</span>
         </div>
         <div class="input-group">
           <label for="ecb-image-upload">Or upload a small image</label>
@@ -1062,8 +1062,8 @@
         <li>
           <strong>Multi-block data with <span data-term="ECB" class="glossary">ECB</span>?</strong>
           <span class="decision-arrow">→</span>
-          <span class="decision-pick decision-avoid">NEVER</span>
-          <span class="decision-note">leaks structure (see the penguin)</span>
+          <span class="decision-pick decision-avoid">Avoid ECB.</span>
+          <span class="decision-note">Repeated blocks reveal structure (see the penguin).</span>
         </li>
       </ol>
     </section>
