@@ -1,6 +1,7 @@
 import { mountStudentWorkspace, type StudentExercise } from 'crypto-lab-hidden-bit/experiments';
 import 'crypto-lab-hidden-bit/experiments/style.css';
 import { createAesAttackGame, type ChallengeBit } from './game';
+import { HINTS } from './hints';
 import { withReading } from '../reading';
 
 export const AES_ATTACK_STARTER = `async function attack(oracle) {
@@ -61,6 +62,7 @@ const exercise: StudentExercise<ChallengeBit> = {
     prediction: 'Theoretical success: 1 − 2⁻¹²⁹. Signed advantage: 1 − 2⁻¹²⁸.',
     explanation: 'ECB encrypts each 16-byte block on its own with the same key, so two equal plaintext blocks always give two equal ciphertext blocks. Two independent random 16-byte blocks are equal only with probability 2⁻¹²⁸. With a fair hidden bit, this one-query attack succeeds with probability (1 + 1 − 2⁻¹²⁸)/2 = 1 − 2⁻¹²⁹, so its signed advantage is 1 − 2⁻¹²⁸. No classroom sample can show this tiny gap from 100%. If you swap its answers, the signed advantage becomes −1 + 2⁻¹²⁸. CTR with a counter that is never reused always gives different ciphertext blocks for equal plaintext blocks, and CBC with a random IV almost always does, so this test no longer works there.',
   },
+  hints: HINTS['aes-ecb'],
   createGame: () => createAesAttackGame(),
 };
 
