@@ -515,7 +515,7 @@
         <div class="threat-col threat-can">
           <h4>An attacker CAN</h4>
           <ul>
-            <li>If nonce reuses: recover full plaintext via C₁ ⊕ C₂ = P₁ ⊕ P₂</li>
+            <li>If the nonce is reused: learn P₁ ⊕ P₂ from C₁ ⊕ C₂, and recover the overlapping bytes of one message wherever the other is known or guessed</li>
             <li>Flip any bit of ciphertext and flip the same bit of plaintext (no integrity)</li>
             <li>Truncate the ciphertext silently</li>
           </ul>
