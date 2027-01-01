@@ -8,12 +8,16 @@ import { resolve, dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..'); process.chdir(root);
 const config = process.env.PLAYWRIGHT_CONFIG;
-const browser = title => ['npx', ['playwright','test','e2e/claims.spec.ts','--project=chromium','--grep',title,'--workers=1','--retries=0',...(config ? ['--config',config] : [])]];
+// Titles are regular expressions to both runners; escape them so a literal "(" cannot match nothing.
+const literal = title => title.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const browser = title => ['npx', ['playwright','test','e2e/claims.spec.ts','--project=chromium','--grep',literal(title),'--workers=1','--retries=0',...(config ? ['--config',config] : [])]];
 const build = ['npm',['run','build']];
 const run = ([cmd,args]) => spawnSync(cmd,args,{cwd:root,encoding:'utf8',env:{...process.env,CI:'1'}});
-const pass = (cmd,label) => { const r=run(cmd); if(r.status!==0) throw Error(`${label}\n${r.stdout}\n${r.stderr}`); return r; };
+// A green exit with no test counted is NOT RUN (an unmatched -t/--grep exits 0 with every test skipped).
+const ran = (cmd,r) => cmd[0]!=='npx' ? true : cmd[1][0]==='vitest' ? /Tests\s+[1-9]\d* passed/.test(r.stdout) : /\b[1-9]\d* passed\b/.test(r.stdout);
+const pass = (cmd,label) => { const r=run(cmd); if(r.status!==0||!ran(cmd,r)) throw Error(`${label}\n${r.stdout}\n${r.stderr}`); return r; };
 const hash = () => { const h=createHash('sha256'); const walk=d=>{for(const e of readdirSync(d,{withFileTypes:true}).sort((a,b)=>a.name.localeCompare(b.name))){const p=join(d,e.name); if(e.isDirectory())walk(p);else {h.update(p);h.update(readFileSync(p));}}};walk('dist');return h.digest('hex'); };
-const unit = title => ['npx',['vitest','run','src/gf128.test.ts','-t',title]];
+const unit = title => ['npx',['vitest','run','src/gf128.test.ts','-t',literal(title)]];
 const cases = [
  ["Karatsuba middle omits c xor d","src/gf128.ts","const middle = x(x(e, c, n, work), d, n, work);","const middle = x(e, c, n, work);",unit("GF128 Karatsuba intermediates match the independent derivation (Test Case 2)")],
  ["four products counted as Karatsuba","src/gf128.ts","const middle = x(x(e, c, n, work), d, n, work);","const middle = x(karatsuba(a1, b0, h, levels - 1, work), karatsuba(a0, b1, h, levels - 1, work), n, work);",unit("GF128 Karatsuba counts: 3 and 9 base products against 4 and 16, with more XOR work")],
