@@ -9,6 +9,7 @@ import { mountCTRPanel } from './ctr';
 import { mountOFBPanel } from './ofb';
 import { mountCFBPanel } from './cfb';
 import { mountGCMPanel } from './gcm';
+import { mountGF128Panel } from './gf128Panel';
 import { mountForbiddenPanel } from './forbidden';
 import { mountCCMPanel } from './ccm';
 import { mountOraclePanel } from './oracle';
@@ -52,6 +53,7 @@ document.addEventListener('DOMContentLoaded', () => {
   mountOFBPanel();
   mountCFBPanel();
   mountGCMPanel();
+  mountGF128Panel();
   mountForbiddenPanel();
   mountCCMPanel();
   mountOraclePanel();

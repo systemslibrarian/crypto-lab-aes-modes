@@ -10,6 +10,7 @@ const expectedDois = [
   '10.1007/s00145-008-9026-x',
   '10.1007/978-3-540-30556-9_27',
   '10.6028/nist.sp.800-38d',
+  '10.1016/j.ipl.2010.04.011',
   '10.6028/nist.sp.800-38c',
   '10.1145/3133956.3134027',
   '10.1007/3-540-46035-7_35',
@@ -19,7 +20,7 @@ const expectedDois = [
 /** The panel each exhibit name in a label or note stands for. */
 const EXHIBIT_IDS: Readonly<Record<string, string>> = {
   ECB: 'panel-ecb', CBC: 'panel-cbc', CTR: 'panel-ctr', OFB: 'panel-ofb', CFB: 'panel-cfb',
-  GCM: 'panel-gcm', 'GCM forbidden attack': 'forbidden-panel', CCM: 'panel-ccm',
+  GCM: 'panel-gcm', 'GCM forbidden attack': 'forbidden-panel', 'GF(2^128)': 'panel-gf128', CCM: 'panel-ccm',
   'Padding oracle': 'panel-oracle', Challenge: 'challenge',
 };
 const SECONDARY = 'Secondary explanation';

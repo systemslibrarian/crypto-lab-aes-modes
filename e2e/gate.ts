@@ -172,11 +172,12 @@ export async function boot(page: Page, theme: 'dark' | 'light'): Promise<void> {
   ).toBe(true);
   await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
 
-  // Exactly one of the ten panels is on screen, and it is ECB.
-  await expect(page.locator('[role="tabpanel"]')).toHaveCount(10);
+  // Exactly one of the eleven panels is on screen, and it is ECB.
+  await expect(page.locator('[role="tabpanel"]')).toHaveCount(11);
   await expect(page.locator('[role="tabpanel"]:not([hidden])')).toHaveCount(1);
   await expect(page.locator('#panel-ecb')).toBeVisible();
   await expect(page.locator('#panel-cfb')).toBeHidden();
+  await expect(page.locator('#panel-gf128')).toBeHidden();
   await expect(page.locator('#tab-ecb')).toHaveAttribute('aria-selected', 'true');
 
   // Nothing has been encrypted, so every result region is still closed. If any
@@ -814,6 +815,33 @@ export async function driveAllStates(page: Page, theme: string): Promise<void> {
 
   await quiz('gcm', 'b', 'quiz-incorrect');
   await quiz('gcm', 'c', 'quiz-correct');
+
+  // ── GF(2^128) ───────────────────────────────────────────────────────────
+  await openTab('gf128', 'gf128 — panel opened');
+  await page.locator('#gf-multiply').click();
+  await expect(page.locator('#gf-agreement')).toHaveAttribute('data-verdict', 'agree');
+  await expect(page.locator('#gf-raw-box')).toBeVisible();
+  await scanAt('gf128 — Test Case 2 product, all intermediates');
+  await page.locator('#gf-raw-box summary').click();
+  await expect(page.locator('#gf-raw')).toBeVisible();
+  await scanAt('gf128 — raw data open');
+  await page.locator('#gf-step-next').click();
+  await expect(page.locator('#gf-step [data-index="1"]')).toBeVisible();
+  await scanAt('gf128 — schoolbook step 1');
+  await page.locator('#gf-levels').selectOption('2');
+  await page.locator('#gf-preset-tc3b').click();
+  await expect(page.locator('#gf-agreement [data-published="match"]')).toBeVisible();
+  await scanAt('gf128 — two Karatsuba levels, Test Case 3 second block');
+  await page.locator('#gf-ghash-run').click();
+  await expect(page.locator('#gf-ghash')).toHaveAttribute('data-verdict', 'agree');
+  await scanAt('gf128 — GHASH over Test Case 3 against WebCrypto');
+  await page.locator('#gf-plain-run').click();
+  await expect(page.locator('#gf-negative')).toHaveAttribute('data-verdict', 'wrong-representation');
+  await scanAt('gf128 — plain-order multiplier, wrong representation');
+  await page.locator('#gf-x').fill('0388');
+  await page.locator('#gf-multiply').click();
+  await expect(page.locator('#gf-notice')).toContainText('Refused');
+  await scanAt('gf128 — malformed input refused');
 
   // ── CCM ─────────────────────────────────────────────────────────────────
   await openTab('ccm', 'ccm — panel opened');

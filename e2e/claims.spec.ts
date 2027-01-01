@@ -444,3 +444,163 @@ test('the ECB panel paraphrases SP 800-38A §6.1 rather than overstating it', as
   await expect(draft).toHaveCount(1);
   await expect(draft).toContainText('The draft is not final');
 });
+
+// ─── GF(2^128) tab ──────────────────────────────────────────────────────────
+// Everything below is re-derived in the test process with its own arithmetic:
+// polynomial products by shift-and-XOR on BigInt, remainders by long division,
+// and AES-GCM tags from node:crypto. None of it imports the lab's src/.
+import { createCipheriv } from 'node:crypto';
+
+const GF_POLY = (1n << 128n) | 0x87n;
+const big = (s: string): bigint => BigInt('0x' + s);
+const pmul = (a: bigint, b: bigint): bigint => { let r = 0n; for (let i = 0n; b >> i; i++) if ((b >> i) & 1n) r ^= a << i; return r; };
+const deg = (v: bigint): number => v.toString(2).length - 1;
+const pmod = (v: bigint, m = GF_POLY): bigint => { while (v && deg(v) >= 128) v ^= m << BigInt(deg(v) - 128); return v; };
+const rev128 = (v: bigint): bigint => BigInt('0b' + v.toString(2).padStart(128, '0').split('').reverse().join(''));
+const gcmProduct = (x: string, h: string): string => rev128(pmod(pmul(rev128(big(x)), rev128(big(h))))).toString(16).padStart(32, '0');
+const plainProduct = (x: string, h: string): string => pmod(pmul(big(x), big(h))).toString(16).padStart(32, '0');
+function ghashRef(mul: (a: string, b: string) => string, h: string, ct: string): string {
+  let acc = '0'.repeat(32);
+  const blocks = ct.match(/.{32}/g)!.concat(['0'.repeat(16) + (ct.length * 4).toString(16).padStart(16, '0')]);
+  for (const b of blocks) acc = mul((big(acc) ^ big(b)).toString(16).padStart(32, '0'), h);
+  return acc;
+}
+const GF_TC2 = { x: '0388dace60b6a392f328c2b971b2fe78', h: '66e94bd4ef8a2c3b884cfa59ca342b2e', X1: '5e2ec746917062882c85b0685353deb7', GHASH: 'f38cbb1ad69223dcc3457ae5b6b0f885' };
+const GF_TC3 = {
+  K: 'feffe9928665731c6d6a8f9467308308', IV: 'cafebabefacedbaddecaf888', H: 'b83b533708bf535d0aa6e52980d53b78',
+  P: 'd9313225f88406e5a55909c5aff5269a86a7a9531534f7da2e4c303d8a318a721c3c0c95956809532fcf0e2449a6b525b16aedf5aa0de657ba637b391aafd255',
+  GHASH: '7f1b32b81b820d02614f8895ac1d4eac',
+};
+async function openGF(page: Page) { await page.goto('./'); await page.locator('#tab-gf128').click(); await expect(page.locator('#panel-gf128')).toBeVisible(); }
+async function gfRaw(page: Page) { return JSON.parse((await page.locator('#gf-raw').textContent())!); }
+
+for (const levels of [1, 2]) test(`GF128 product and every intermediate independently re-derived at ${levels} Karatsuba level${levels > 1 ? 's' : ''}`, async ({ page }) => {
+  await openGF(page);
+  await page.locator('#gf-levels').selectOption(String(levels));
+  await page.locator('#gf-preset-tc2').click();
+  await expect(page.locator('#gf-agreement')).toHaveAttribute('data-verdict', 'agree');
+  const raw = await gfRaw(page);
+  expect([raw.x, raw.h, raw.levels]).toEqual([GF_TC2.x, GF_TC2.h, levels]);
+  const expected = gcmProduct(raw.x, raw.h);
+  expect(expected).toBe(GF_TC2.X1); // the reference itself reproduces the printed Test Case 2 value
+  expect(raw.methods.map((m: { value: string }) => m.value)).toEqual([expected, expected, expected, expected]);
+  await expect(page.locator('#gf-agreement [data-published="match"]')).toBeVisible();
+  // Karatsuba on the reflected (ordinary-order) polynomials.
+  const a = rev128(big(raw.x)), b = rev128(big(raw.h)), M = (1n << 64n) - 1n;
+  const k = raw.karatsuba;
+  expect([big(k.a1), big(k.a0), big(k.b1), big(k.b0)]).toEqual([a >> 64n, a & M, b >> 64n, b & M]);
+  expect(big(k.c)).toBe(pmul(a >> 64n, b >> 64n));
+  expect(big(k.d)).toBe(pmul(a & M, b & M));
+  expect(big(k.e)).toBe(pmul((a >> 64n) ^ (a & M), (b >> 64n) ^ (b & M)));
+  expect(big(k.middle)).toBe(pmul(a >> 64n, b & M) ^ pmul(a & M, b >> 64n)); // the cross terms, computed the long way
+  expect(big(k.product)).toBe(pmul(a, b));
+  // Products and XOR work: 3^levels against 4^levels.
+  expect([k.work.multiplies, k.work.baseWidth]).toEqual([3 ** levels, 128 >> levels]);
+  expect([k.fourProductWork.multiplies, k.fourProductWork.baseWidth]).toEqual([4 ** levels, 128 >> levels]);
+  expect(k.work.xorBits).toBe(levels === 1 ? 512 : 512 + 3 * 256);
+  // Algorithm 4: each fold checked as polynomial algebra, not by replaying the shifts.
+  const r = raw.alg4, p = pmul(a, b);
+  expect([big(r.X3), big(r.X2), big(r.X1), big(r.X0)]).toEqual([p >> 192n, (p >> 128n) & M, (p >> 64n) & M, p & M]);
+  const top = (big(r.X3) << 64n) | big(r.D);
+  expect(big(r.H)).toBe(pmul(top, 0x87n) & ((1n << 128n) - 1n));
+  expect(big(r.result)).toBe(pmod(p));
+  expect(rev128(big(r.result)).toString(16).padStart(32, '0')).toBe(expected);
+  // Algorithm 5: the product of the blocks as loaded is the reflection, one place short.
+  expect(big(raw.alg5.clmul)).toBe(pmul(big(raw.x), big(raw.h)));
+  expect(big(raw.alg5.shifted)).toBe(big(raw.alg5.clmul) << 1n);
+  expect(raw.alg5.product).toBe(expected);
+  await expect(page.locator('#gf-karatsuba [data-multiplies]')).toHaveAttribute('data-multiplies', String(3 ** levels));
+});
+
+test('GF128 schoolbook stepper shows Algorithm 1 Z and V, independently recomputed', async ({ page }) => {
+  await openGF(page);
+  await page.locator('#gf-preset-tc3a').click();
+  const x = big(await page.locator('#gf-x').inputValue()), y = big(await page.locator('#gf-h').inputValue());
+  const R = 0xe1n << 120n; let Z = 0n, V = y, reductions = 0; const rows: [bigint, bigint][] = [];
+  for (let i = 0; i < 128; i++) { if ((x >> BigInt(127 - i)) & 1n) Z ^= V; const lsb = V & 1n; V >>= 1n; if (lsb) { V ^= R; reductions++; } rows.push([Z, V]); }
+  const ones = x.toString(2).split('').filter((c) => c === '1').length;
+  await expect(page.locator('#gf-schoolbook [data-zxors]')).toHaveAttribute('data-zxors', String(ones));
+  await expect(page.locator('#gf-schoolbook [data-reductions]')).toHaveAttribute('data-reductions', String(reductions));
+  for (const i of [0, 1, 64, 127]) {
+    await page.locator('#gf-step-index').fill(String(i)); await page.locator('#gf-step-index').dispatchEvent('change');
+    await expect(page.locator(`#gf-step [data-index="${i}"]`)).toBeVisible();
+    await expect(page.locator('#gf-step [data-key="z"] code')).toHaveText(rows[i][0].toString(16).padStart(32, '0'));
+    await expect(page.locator('#gf-step [data-key="v"] code')).toHaveText(rows[i][1].toString(16).padStart(32, '0'));
+  }
+  expect(rows[127][0].toString(16).padStart(32, '0')).toBe('59ed3f2bb1a0aaa07c9f56c6a504647b');
+  await expect(page.locator('#gf-step-next')).toBeDisabled();
+  await page.locator('#gf-step-prev').click();
+  await expect(page.locator('#gf-step [data-index="126"]')).toBeVisible();
+});
+
+test('GF128 GHASH over Test Case 3 matches the printed GHASH and the node:crypto AES-GCM tag', async ({ page }) => {
+  await openGF(page);
+  await page.locator('#gf-ghash-run').click();
+  await expect(page.locator('#gf-ghash')).toHaveAttribute('data-verdict', 'agree');
+  const cipher = createCipheriv('aes-128-gcm', Buffer.from(GF_TC3.K, 'hex'), Buffer.from(GF_TC3.IV, 'hex'));
+  const ct = Buffer.concat([cipher.update(Buffer.from(GF_TC3.P, 'hex')), cipher.final()]).toString('hex'), tag = cipher.getAuthTag().toString('hex');
+  const ghash = ghashRef(gcmProduct, GF_TC3.H, ct);
+  expect(ghash).toBe(GF_TC3.GHASH);
+  await expect(page.locator('#gf-ghash [data-tag]')).toHaveAttribute('data-tag', tag);
+  await expect(page.locator('#gf-ghash [data-h]')).toHaveAttribute('data-h', GF_TC3.H);
+  const eky0 = await page.locator('#gf-ghash [data-eky0]').getAttribute('data-eky0');
+  expect((big(ghash) ^ big(eky0!)).toString(16).padStart(32, '0')).toBe(tag);
+  await expect(page.locator('#gf-ghash [data-method]')).toHaveCount(4);
+  for (const row of await page.locator('#gf-ghash [data-method]').all()) {
+    await expect(row).toHaveAttribute('data-ghash', ghash);
+    await expect(row).toHaveAttribute('data-verdict', 'pass');
+  }
+});
+
+test('GF128 negative claim: the plain-order multiplier passes every property check while its tags are rejected', async ({ page }) => {
+  await openGF(page);
+  await page.locator('#gf-plain-run').click();
+  const out = page.locator('#gf-negative');
+  await expect(out).toHaveAttribute('data-verdict', 'wrong-representation');
+  await expect(out).toHaveClass('gf-alarm');
+  await expect(out).toContainText('PASSES EVERY PROPERTY CHECK — AND COMPUTES THE WRONG GHASH');
+  await expect(out.locator('[data-check]')).toHaveCount(4);
+  await expect(out.locator('[data-check][data-verdict="pass"]')).toHaveCount(4);
+  await expect(out.locator('[data-verdict="fail"]')).toHaveCount(0);
+  await expect(out.locator('[data-gcm-identity]')).toHaveAttribute('data-gcm-identity', 'fail');
+  await expect(out.locator('[data-tc2]')).toHaveAttribute('data-tc2', 'mismatch');
+  await expect(out.locator('[data-tag]')).toHaveAttribute('data-tag', 'rejected');
+  // Independent: the plain-order GHASH really differs, and it is what the page printed.
+  const plain = ghashRef(plainProduct, GF_TC2.h, GF_TC2.x);
+  expect(ghashRef(gcmProduct, GF_TC2.h, GF_TC2.x)).toBe(GF_TC2.GHASH);
+  expect(plain).not.toBe(GF_TC2.GHASH);
+  await expect(out.locator('[data-tc2]')).toContainText(`plain order: ${plain};`);
+  await expect(out).toContainText('Scope: this is one specific mistake');
+});
+
+test('GF128 malformed input fails closed and retires earlier results', async ({ page }) => {
+  await openGF(page);
+  await page.locator('#gf-multiply').click();
+  await expect(page.locator('#gf-agreement')).toHaveAttribute('data-verdict', 'agree');
+  await page.locator('#gf-h').fill('66e94bd4ef8a2c3b884cfa59ca342b2');
+  await expect(page.locator('#gf-agreement')).toBeEmpty();
+  await page.locator('#gf-multiply').click();
+  await expect(page.locator('#gf-notice')).toHaveText('Refused: A field element is 32 hexadecimal characters; found 31. Nothing was computed.');
+  for (const id of ['conventions', 'karatsuba', 'reduction', 'agreement']) await expect(page.locator(`#gf-${id}`)).toBeEmpty();
+  await expect(page.locator('#gf-raw-box')).toBeHidden();
+  await page.locator('#gf-h').fill('zz' + '0'.repeat(30));
+  await page.locator('#gf-multiply').click();
+  await expect(page.locator('#gf-notice')).toContainText('Refused');
+});
+
+for (const width of [1280, 320]) test(`GF128 accessible new states ${width}px`, async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'The scan gate runs in Chromium; functional claims run in every engine.');
+  test.setTimeout(300_000);
+  await page.setViewportSize({ width, height: 900 });
+  await openGF(page);
+  await page.locator('#gf-multiply').click();
+  await expect(page.locator('#gf-agreement')).toHaveAttribute('data-verdict', 'agree');
+  await page.locator('#gf-raw-box summary').click();
+  await scan(page, `GF128 product ${width}`);
+  await page.locator('#gf-ghash-run').click();
+  await expect(page.locator('#gf-ghash')).toHaveAttribute('data-verdict', 'agree');
+  await page.locator('#gf-plain-run').click();
+  await expect(page.locator('#gf-negative')).toHaveAttribute('data-verdict', 'wrong-representation');
+  await scan(page, `GF128 GHASH and negative claim ${width}`);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+});

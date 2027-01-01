@@ -1558,6 +1558,16 @@ body {
 #panel-cfb output{display:block;overflow-wrap:anywhere;font-family:monospace}#panel-cfb h4{margin-top:1rem}#panel-cfb details.predict-prompt{display:block}#panel-cfb summary{cursor:pointer;text-decoration:underline}
 @media(max-width:640px){.cfb-chain{grid-template-columns:1fr}}
 
+/* GF(2^128) tab: long hex values wrap at any character; the wrong-order verdict is a text-marked alarm. */
+#panel-gf128 h3 { margin-top:1.5rem; }
+.gf-output,.gf-alarm{overflow-wrap:anywhere;min-width:0;margin:.8rem 0;line-height:1.6}
+.gf-output:empty{margin:0}
+.gf-row{margin:.2rem 0}.gf-row code{font-family:var(--font-mono);overflow-wrap:anywhere;word-break:break-all}
+.gf-alarm{border-left:3px solid var(--danger);padding:.8rem;color:var(--danger);background:var(--danger-bg)}
+.gf-alarm .gf-verdict{font-weight:700}
+#panel-gf128 .raw-data{margin:1rem 0}#panel-gf128 .raw-data summary{cursor:pointer;text-decoration:underline}
+#panel-gf128 .listing{font-family:var(--font-mono);font-size:.8rem;max-height:24rem;overflow:auto;white-space:pre;background:var(--code-bg);color:var(--text);padding:.75rem;border:1px solid var(--border-strong)}
+
 /* The canonical student component uses this lab's palette and typography. */
 #challenge {
   --student-bg: var(--bg);

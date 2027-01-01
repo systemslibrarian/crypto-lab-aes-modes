@@ -36,13 +36,13 @@ async function batch(page: Page, count = 10): Promise<void> {
   await expect(page.locator('#student-state')).toHaveAttribute('data-state', 'complete', { timeout: 120_000 });
 }
 
-test('Challenge fragment and keyboard navigation select exactly its tenth tab', async ({ page }) => {
+test('Challenge fragment and keyboard navigation select exactly its eleventh tab', async ({ page }) => {
   await enter(page);
   // The strip numbers each cell; the number is aria-hidden, so the tab's name is still the title alone.
-  await expect(page.locator('#tab-challenge')).toHaveText('10 Challenge');
+  await expect(page.locator('#tab-challenge')).toHaveText('11 Challenge');
   await expect(page.locator('#tab-challenge')).toHaveAccessibleName('Challenge');
   await expect(page.locator('[role="tab"]').last()).toHaveId('tab-challenge');
-  await expect(page.locator('[role="tabpanel"]')).toHaveCount(10);
+  await expect(page.locator('[role="tabpanel"]')).toHaveCount(11);
   await expect(page.locator('[role="tabpanel"]:not([hidden])')).toHaveCount(1);
   expect(await page.locator('#student-code').inputValue()).toContain('starter guesses');
   await page.locator('#tab-challenge').press('Home');

@@ -183,20 +183,24 @@
         <span class="exhibit-strip-num" aria-hidden="true">06</span> <span class="tab-label">GCM</span>
         <span class="status-chip status-recommended">REC<span class="sr-only">ommended</span></span>
       </button>
+      <button role="tab" class="exhibit-strip-item" id="tab-gf128" aria-controls="panel-gf128" aria-selected="false" data-mode="gf128">
+        <span class="exhibit-strip-num" aria-hidden="true">07</span> <span class="tab-label">GF(2¹²⁸)</span>
+        <span class="status-chip status-compare">FIELD<span class="sr-only"> — GHASH arithmetic</span></span>
+      </button>
       <button role="tab" class="exhibit-strip-item" id="tab-ccm" aria-controls="panel-ccm" aria-selected="false" data-mode="ccm">
-        <span class="exhibit-strip-num" aria-hidden="true">07</span> <span class="tab-label">CCM</span>
+        <span class="exhibit-strip-num" aria-hidden="true">08</span> <span class="tab-label">CCM</span>
         <span class="status-chip status-acceptable">OK<span class="sr-only"> — acceptable</span></span>
       </button>
       <button role="tab" class="exhibit-strip-item" id="tab-compare" aria-controls="panel-compare" aria-selected="false" data-mode="compare">
-        <span class="exhibit-strip-num" aria-hidden="true">08</span> <span class="tab-label">Compare</span>
+        <span class="exhibit-strip-num" aria-hidden="true">09</span> <span class="tab-label">Compare</span>
         <span class="status-chip status-compare">vs<span class="sr-only"> — side-by-side comparison</span></span>
       </button>
       <button role="tab" class="exhibit-strip-item" id="tab-oracle" aria-controls="panel-oracle" aria-selected="false" data-mode="oracle">
-        <span class="exhibit-strip-num" aria-hidden="true">09</span> <span class="tab-label">Oracle</span>
+        <span class="exhibit-strip-num" aria-hidden="true">10</span> <span class="tab-label">Oracle</span>
         <span class="status-chip status-attack">ATK<span class="sr-only"> — attack demonstration</span></span>
       </button>
       <button role="tab" class="exhibit-strip-item" id="tab-challenge" aria-controls="challenge" aria-selected="false" data-mode="challenge">
-        <span class="exhibit-strip-num" aria-hidden="true">10</span> <span class="tab-label">Challenge</span>
+        <span class="exhibit-strip-num" aria-hidden="true">11</span> <span class="tab-label">Challenge</span>
       </button>
     </nav>
 
@@ -774,6 +778,70 @@
       </div>
     </section>
 
+    <!-- Panel: GF(2^128), the arithmetic inside GHASH -->
+    <section role="tabpanel" id="panel-gf128" class="mode-panel" aria-labelledby="tab-gf128" hidden>
+      <div class="panel-header"><h2>GF(2¹²⁸): the Arithmetic Inside GHASH</h2><span class="status-chip status-compare">FIELD</span></div>
+      <p class="panel-desc">GCM's authentication tag is built from one operation repeated: multiply a 16-byte block by the hash key H. That multiplication is not ordinary arithmetic. Each block is a polynomial with 128 one-bit coefficients, products are taken without carries, and the result is folded back to 128 bits using the rule x¹²⁸ = x⁷ + x² + x + 1. This tab computes one such product four different ways and shows every intermediate value.</p>
+      <div class="demo-controls">
+        <div class="input-group"><label for="gf-x">X (32 hexadecimal characters, GCM order)</label><input id="gf-x" type="text" autocomplete="off" spellcheck="false" maxlength="40"></div>
+        <div class="input-group"><label for="gf-h">H (32 hexadecimal characters, GCM order)</label><input id="gf-h" type="text" autocomplete="off" spellcheck="false" maxlength="40"></div>
+        <div class="btn-row" role="group" aria-label="Published inputs">
+          <button id="gf-preset-tc2" type="button" class="btn btn-secondary">Test Case 2: C₁·H</button>
+          <button id="gf-preset-tc3a" type="button" class="btn btn-secondary">Test Case 3: C₁·H</button>
+          <button id="gf-preset-tc3b" type="button" class="btn btn-secondary">Test Case 3: (X₁ ⊕ C₂)·H</button>
+          <button id="gf-random" type="button" class="btn btn-secondary">Random X and H</button>
+        </div>
+        <div class="input-group"><label for="gf-levels">Karatsuba levels</label><select id="gf-levels"><option value="1">1: 128 → three 64×64 products</option><option value="2">2: then each 64 → three 32×32 products</option></select></div>
+        <button id="gf-multiply" type="button" class="btn btn-primary">Multiply X · H</button>
+      </div>
+      <p id="gf-notice" role="status" aria-live="polite"></p>
+      <h3>1. GCM's field conventions — why it looks backwards</h3>
+      <p>SP 800-38D numbers a block's bits from the left and makes bit 0 the coefficient of x⁰. So the block 80 00 … 00 is the number 1, and 00 … 01 is x¹²⁷. The reduction constant R = E1 00 … 00 is 1 + x + x² + x⁷ written in that order; the same polynomial in ordinary order is 0x87.</p>
+      <div id="gf-conventions" class="gf-output" role="status" aria-live="polite"></div>
+      <h3>2. Schoolbook: SP 800-38D Algorithm 1, one bit at a time</h3>
+      <p>For each bit x<sub>i</sub> of X: if it is 1, add V to Z. Then multiply V by x, which in GCM order is a right shift; when a bit falls off the end, fold it back by XORing R.</p>
+      <div id="gf-schoolbook" class="gf-output" role="status" aria-live="polite"></div>
+      <div class="input-group"><label for="gf-step-index">Show step (0–127)</label><input id="gf-step-index" type="number" min="0" max="127" value="0"></div>
+      <div class="btn-row"><button id="gf-step-prev" type="button" class="btn btn-secondary" disabled>Previous step</button><button id="gf-step-next" type="button" class="btn btn-secondary" disabled>Next step</button></div>
+      <div id="gf-step" class="gf-output" role="status" aria-live="polite"></div>
+      <h3>3. Karatsuba: three half-size products instead of four</h3>
+      <p>Split each 128-bit polynomial into 64-bit halves. The cross term a₁b₀ ⊕ a₀b₁ equals (a₀ ⊕ a₁)(b₀ ⊕ b₁) ⊕ a₁b₁ ⊕ a₀b₀, and the last two products are needed anyway. Karatsuba and Ofman's trick trades one multiplication for a few more XORs. In GF(2) there are no carries, so nothing needs correcting.</p>
+      <div id="gf-karatsuba" class="gf-output" role="status" aria-live="polite"></div>
+      <h3>4. Reduction: folding 255 bits back to 128</h3>
+      <p>Gueron and Kounavis reduce the 256-bit product with shifts and XORs only, in two folds. First in ordinary bit order (their Algorithm 4), then directly on GCM-order data (their Algorithm 5), the way carry-less-multiply instructions are used in practice.</p>
+      <div id="gf-reduction" class="gf-output" role="status" aria-live="polite"></div>
+      <div id="gf-reflected" class="gf-output" role="status" aria-live="polite"></div>
+      <h3>5. Agreement</h3>
+      <div id="gf-agreement" class="gf-output" role="status" aria-live="polite"></div>
+      <p>Each multiplier is then used as GHASH's multiplier over Test Case 3's four ciphertext blocks. H and E(K, Y₀) come from WebCrypto AES, and each resulting tag is compared with WebCrypto's own AES-GCM tag.</p>
+      <button id="gf-ghash-run" type="button" class="btn btn-secondary">Run GHASH over Test Case 3 and check WebCrypto's tag</button>
+      <div id="gf-ghash" class="gf-output" role="status" aria-live="polite"></div>
+      <details id="gf-raw-box" class="disclosure raw-data" hidden><summary>Raw data (JSON) for this product</summary><pre id="gf-raw" class="listing" role="region" aria-label="GF(2^128) product raw data" tabindex="0"></pre></details>
+      <h3>6. Deliberately wrong: the right field, the wrong bit order</h3>
+      <p>This multiplier reads each block as an ordinary big-endian number (first bit = x¹²⁷) and then runs the same correct Karatsuba and reduction. Before running it, predict: will checks for commutativity, associativity, distributivity and a·1 = a catch it?</p>
+      <button id="gf-plain-run" type="button" class="btn btn-secondary">Test the plain-order multiplier</button>
+      <div id="gf-negative" class="gf-output" role="status" aria-live="polite"></div>
+      <div class="threat-grid" role="group" aria-label="GF(2^128) panel scope">
+        <div class="threat-col threat-can">
+          <h4>This panel shows</h4>
+          <ul>
+            <li>GCM's field, its bit order, and the same product computed with Algorithm 1, Karatsuba and two reduction orders</li>
+            <li>Agreement with McGrew and Viega's printed GHASH values and with WebCrypto's AES-GCM tags</li>
+            <li>Why property tests cannot catch a bit-order mistake, and known-answer vectors can</li>
+          </ul>
+        </div>
+        <div class="threat-col threat-cannot">
+          <h4>This panel does not show</h4>
+          <ul>
+            <li>Constant-time code: this teaching code uses BigInt and branches on data bits, so it must not handle secret keys</li>
+            <li>Hardware speed: it counts products and XORs, not cycles</li>
+            <li>Table-driven GHASH or aggregated multi-block reduction</li>
+          </ul>
+        </div>
+      </div>
+      <p>Sources: McGrew and Viega, <cite>The Galois/Counter Mode of Operation (GCM)</cite>, section 2.5 and Appendix B Test Cases 2 to 4 (NIST submission; owner library CL18649); <a href="https://doi.org/10.6028/nist.sp.800-38d">NIST SP 800-38D §6.3</a> Algorithm 1; Gueron and Kounavis, <a href="https://doi.org/10.1016/j.ipl.2010.04.011">Information Processing Letters 110 (2010)</a>, with Algorithms 4 and 5 as numbered in their Intel white paper 323640-002 rev. 2.02. Intermediate values with no printed source were derived independently (<code>scripts/gf128-independent.py</code>).</p>
+    </section>
+
     <!-- Panel: CCM -->
     <section role="tabpanel" id="panel-ccm" class="mode-panel" aria-labelledby="tab-ccm" hidden>
       <div class="panel-header">
@@ -1085,7 +1153,8 @@
       <li><strong>ECB, CBC, CTR, OFB, CFB, Challenge.</strong> M. J. Dworkin, “Recommendation for Block Cipher Modes of Operation: Methods and Techniques,” NIST Special Publication 800-38A, 2001. <a href="https://doi.org/10.6028/nist.sp.800-38a" target="_blank" rel="noopener noreferrer">doi:10.6028/nist.sp.800-38a</a>. ECB: Section 6.1 defines ECB and the equal-plaintext-block relation the exhibit reveals. CBC: Section 6.2 and Appendices C–D specify CBC’s unpredictable-IV condition and error propagation. CTR: Appendix B explains why complete counter blocks must be unique and how reuse repeats keystream. OFB: Section 6.4 traces the feedback chain and requires a unique IV for each execution under a key. CFB: Section 6.3 and Appendix D connect the feedback segment size with error propagation. Challenge: The ECB definition supplies the deterministic repeated-block event used by the distinguisher.</li>
       <li><strong>CBC, Padding oracle.</strong> Mihir Bellare and Chanathip Namprempre, “Authenticated Encryption: Relations among Notions and Analysis of the Generic Composition Paradigm,” Journal of Cryptology 21(4), 2008, pp. 469–491. <a href="https://doi.org/10.1007/s00145-008-9026-x" target="_blank" rel="noopener noreferrer">doi:10.1007/s00145-008-9026-x</a>. CBC: Section 4.3 states the assumptions behind independent-key Encrypt-then-MAC over the complete encryption output. Padding oracle: The Encrypt-then-MAC result explains why verification must precede decryption and padding handling.</li>
       <li><strong>GCM.</strong> David A. McGrew and John Viega, “The Security and Performance of the Galois/Counter Mode (GCM) of Operation,” Progress in Cryptology — INDOCRYPT 2004, 2004, pp. 343–355. <a href="https://doi.org/10.1007/978-3-540-30556-9_27" target="_blank" rel="noopener noreferrer">doi:10.1007/978-3-540-30556-9_27</a>. GCM: Analyses the security and performance of Galois/Counter Mode, which this panel runs as CTR encryption with GHASH authentication.</li>
-      <li><strong>GCM, GCM forbidden attack.</strong> M. J. Dworkin, “Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC,” NIST Special Publication 800-38D, 2007. <a href="https://doi.org/10.6028/nist.sp.800-38d" target="_blank" rel="noopener noreferrer">doi:10.6028/nist.sp.800-38d</a>. GCM: Sections 7–8 and Appendices A–B define the full GHASH input, nonce requirements and finite authentication assurance. GCM forbidden attack: Appendix A explains that repeating an IV under one key will likely reveal the hash subkey H, after which an adversary can compute a valid tag for any substitute ciphertext and so control the decrypted plaintext.</li>
+      <li><strong>GCM, GCM forbidden attack, GF(2^128).</strong> M. J. Dworkin, “Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC,” NIST Special Publication 800-38D, 2007. <a href="https://doi.org/10.6028/nist.sp.800-38d" target="_blank" rel="noopener noreferrer">doi:10.6028/nist.sp.800-38d</a>. GCM: Sections 7–8 and Appendices A–B define the full GHASH input, nonce requirements and finite authentication assurance. GCM forbidden attack: Appendix A explains that repeating an IV under one key will likely reveal the hash subkey H, after which an adversary can compute a valid tag for any substitute ciphertext and so control the decrypted plaintext. GF(2^128): Section 6.3 defines the block product with Algorithm 1, the constant R = 11100001 || 0^120 and the bit order in which the first bit is the coefficient of x^0.</li>
+      <li><strong>GF(2^128).</strong> Shay Gueron and Michael E. Kounavis, “Efficient implementation of the Galois Counter Mode using a carry-less multiplier and a fast reduction algorithm,” Information Processing Letters 110(14–15), 2010, pp. 549–553. <a href="https://doi.org/10.1016/j.ipl.2010.04.011" target="_blank" rel="noopener noreferrer">doi:10.1016/j.ipl.2010.04.011</a>. GF(2^128): Computes GHASH products with a carry-less multiplier and reduces them with shifts and XORs; the two folds shown follow the same authors’ Intel white paper 323640-002 (Algorithms 4 and 5); the journal text itself was not read for this panel.</li>
       <li><strong>GCM forbidden attack.</strong> Hanno Böck, Aaron Zauner, Sean Devlin, Juraj Somorovsky and Philipp Jovanovic, “Nonce-Disrespecting Adversaries: Practical Forgery Attacks on GCM in TLS,” 10th USENIX Workshop on Offensive Technologies (WOOT 16), 2016. <a href="https://www.usenix.org/conference/woot16/workshop-program/presentation/bock" target="_blank" rel="noopener noreferrer">Official source (no DOI)</a>. GCM forbidden attack: Section 3 derives the repeated-mask polynomial and explains why general captures may leave several candidates for H.</li>
       <li><strong>CCM.</strong> M. J. Dworkin, “Recommendation for Block Cipher Modes of Operation: The CCM Mode for Authentication and Confidentiality,” NIST Special Publication 800-38C, 2004, errata update 2007. <a href="https://doi.org/10.6028/nist.sp.800-38c" target="_blank" rel="noopener noreferrer">doi:10.6028/nist.sp.800-38c</a>. CCM: Appendix A ties nonce length to the payload limit and defines the associated-data length encodings.</li>
       <li><strong>CCM, GCM forbidden attack.</strong> Mathy Vanhoef and Frank Piessens, “Key Reinstallation Attacks: Forcing Nonce Reuse in WPA2,” Proceedings of the 2017 ACM SIGSAC Conference on Computer and Communications Security, 2017, pp. 1313–1328. <a href="https://doi.org/10.1145/3133956.3134027" target="_blank" rel="noopener noreferrer">doi:10.1145/3133956.3134027</a>. CCM: Tricks Wi-Fi devices into reinstalling a key, which resets its packet nonce; against AES-CCMP the attacker can then replay and decrypt, but not forge, packets. GCM forbidden attack: Against GCMP the same forced nonce reuse also lets packets be forged.</li>

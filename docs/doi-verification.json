@@ -72,6 +72,20 @@
       "checkedUtc": "2026-12-10"
     },
     {
+      "doi": "10.1016/j.ipl.2010.04.011",
+      "title": "Efficient implementation of the Galois Counter Mode using a carry-less multiplier and a fast reduction algorithm",
+      "authors": [
+        "Shay Gueron",
+        "Michael E. Kounavis"
+      ],
+      "year": 2010,
+      "venue": "Information Processing Letters 110(14–15), pp. 549–553",
+      "catalogId": null,
+      "citation": "Shay Gueron and Michael E. Kounavis, “Efficient implementation of the Galois Counter Mode using a carry-less multiplier and a fast reduction algorithm,” Information Processing Letters 110(14–15), 2010, pp. 549–553.",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1016/j.ipl.2010.04.011, cross-checked with https://api.crossref.org/works/10.1016/j.ipl.2010.04.011 on 1 January 2027",
+      "checkedUtc": "2027-01-01"
+    },
+    {
       "doi": "10.6028/nist.sp.800-38c",
       "title": "Recommendation for Block Cipher Modes of Operation: The CCM Mode for Authentication and Confidentiality",
       "authors": [

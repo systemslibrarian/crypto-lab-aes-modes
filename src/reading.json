@@ -32,12 +32,20 @@
     "note": "GCM: Analyses the security and performance of Galois/Counter Mode, which this panel runs as CTR encryption with GHASH authentication."
   },
   {
-    "label": "GCM, GCM forbidden attack",
+    "label": "GCM, GCM forbidden attack, GF(2^128)",
     "citation": "M. J. Dworkin, “Recommendation for Block Cipher Modes of Operation: Galois/Counter Mode (GCM) and GMAC,” NIST Special Publication 800-38D, 2007.",
     "doi": "10.6028/nist.sp.800-38d",
     "catalogId": "CL11469",
     "checkedUtc": "2026-12-10",
-    "note": "GCM: Sections 7–8 and Appendices A–B define the full GHASH input, nonce requirements and finite authentication assurance. GCM forbidden attack: Appendix A explains that repeating an IV under one key will likely reveal the hash subkey H, after which an adversary can compute a valid tag for any substitute ciphertext and so control the decrypted plaintext."
+    "note": "GCM: Sections 7–8 and Appendices A–B define the full GHASH input, nonce requirements and finite authentication assurance. GCM forbidden attack: Appendix A explains that repeating an IV under one key will likely reveal the hash subkey H, after which an adversary can compute a valid tag for any substitute ciphertext and so control the decrypted plaintext. GF(2^128): Section 6.3 defines the block product with Algorithm 1, the constant R = 11100001 || 0^120 and the bit order in which the first bit is the coefficient of x^0."
+  },
+  {
+    "label": "GF(2^128)",
+    "citation": "Shay Gueron and Michael E. Kounavis, “Efficient implementation of the Galois Counter Mode using a carry-less multiplier and a fast reduction algorithm,” Information Processing Letters 110(14–15), 2010, pp. 549–553.",
+    "doi": "10.1016/j.ipl.2010.04.011",
+    "catalogId": null,
+    "checkedUtc": "2027-01-01",
+    "note": "GF(2^128): Computes GHASH products with a carry-less multiplier and reduces them with shifts and XORs; the two folds shown follow the same authors’ Intel white paper 323640-002 (Algorithms 4 and 5); the journal text itself was not read for this panel."
   },
   {
     "label": "GCM forbidden attack",
