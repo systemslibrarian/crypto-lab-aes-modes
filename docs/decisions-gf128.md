@@ -127,6 +127,14 @@ length block in bytes; the plain-order multiplier secretly reflecting; the naive
 identity using GCM's 1; a calm negative verdict; the limitation text removed; the
 stepper showing Z as V; malformed input accepted.
 
+The first full run stopped at case 1 with "no assertion kill", and the log showed
+why: `vitest -t` reads a title as a regular expression, so "(Test Case 2)" matched
+no test, all 26 were skipped, and the baseline "passed" with exit 0. The runner
+now escapes titles for both `vitest -t` and `playwright --grep`, and refuses a
+baseline or restored run that counts no passing test. The second full run killed
+15 of 15. The OFB and CFB runners' titles contain no regex metacharacters, so they
+were not affected, and they were left unchanged.
+
 Like the OFB and CFB runners, it is not wired into `pages.yml`; only the Challenge
 runner is a CI gate. Its unit and browser owners run in CI as ordinary tests.
 
@@ -135,3 +143,17 @@ runner is a CI gate. Its unit and browser owners run in CI as ordinary tests.
 - Stale comments in `e2e/gate.ts`, `e2e/a11y.spec.ts` and `e2e/contrast.ts` still
   say "seven" tab panels; they predated this work (there were ten) and were left.
 - The hero subtitle still lists only ECB · CBC · CTR · GCM · CCM.
+
+## Final run (commit with this file)
+
+| Suite | Baseline | Final |
+|---|---|---|
+| Vitest | 119 | 145 (+26 in `src/gf128.test.ts`) |
+| Node publication tests | 8 | 8 |
+| Python kit, 3.13 / 3.14 | 24 / 24 | 24 / 24 (unchanged) |
+| Playwright, Chromium, `--workers=1` | 75 | 83 (+8 GF128 claims; the a11y walk also scans 8 new GF states per width) |
+| Challenge mutations (CI gate) | 20/20 | 20/20 |
+| OFB mutations | 6/6 | 6/6 |
+| CFB mutations | 15/15 | 15/15 |
+| GF(2¹²⁸) mutations | — | 15/15 |
+| `reading:check`, `tsc`, build, runner pin | pass | pass |

@@ -1,0 +1,152 @@
+[
+  {
+    "name": "Karatsuba middle omits c xor d",
+    "sourceDiff": "diff --git a/src/gf128.ts b/src/gf128.ts\nindex d697a6c..b9d78bd 100644\n--- a/src/gf128.ts\n+++ b/src/gf128.ts\n@@ -120,7 +120,7 @@ export function karatsuba(a: bigint, b: bigint, n: number, levels: number, work?\n   const d = karatsuba(a0, b0, h, levels - 1, work);\n   const aSum = x(a0, a1, h, work), bSum = x(b0, b1, h, work);\n   const e = karatsuba(aSum, bSum, h, levels - 1, work);\n-  const middle = x(x(e, c, n, work), d, n, work);\n+  const middle = x(e, c, n, work);\n   // c·x^n and d occupy disjoint halves, so joining them is placement, not an XOR.\n   const product = x((c << BigInt(n)) | d, middle << H, n, work);\n   trace?.({ a1, a0, b1, b0, aSum, bSum, c, d, e, middle, product });\n",
+    "baseline": "9a83da541cfd6ddcf71b2a4e333c897da0c040d84b2d1b45a6033d82150987ce",
+    "mutant": "764d245c762c44b777b1bba22ee3c31e4937dd664c867dfdaf6d46fc0660bd52",
+    "namedTest": "GF128 Karatsuba intermediates match the independent derivation \\(Test Case 2\\)",
+    "assertionFailure": true,
+    "retries": 0,
+    "restoredGreen": true
+  },
+  {
+    "name": "four products counted as Karatsuba",
+    "sourceDiff": "diff --git a/src/gf128.ts b/src/gf128.ts\nindex d697a6c..cbfa416 100644\n--- a/src/gf128.ts\n+++ b/src/gf128.ts\n@@ -120,7 +120,7 @@ export function karatsuba(a: bigint, b: bigint, n: number, levels: number, work?\n   const d = karatsuba(a0, b0, h, levels - 1, work);\n   const aSum = x(a0, a1, h, work), bSum = x(b0, b1, h, work);\n   const e = karatsuba(aSum, bSum, h, levels - 1, work);\n-  const middle = x(x(e, c, n, work), d, n, work);\n+  const middle = x(karatsuba(a1, b0, h, levels - 1, work), karatsuba(a0, b1, h, levels - 1, work), n, work);\n   // c·x^n and d occupy disjoint halves, so joining them is placement, not an XOR.\n   const product = x((c << BigInt(n)) | d, middle << H, n, work);\n   trace?.({ a1, a0, b1, b0, aSum, bSum, c, d, e, middle, product });\n",
+    "baseline": "9a83da541cfd6ddcf71b2a4e333c897da0c040d84b2d1b45a6033d82150987ce",
+    "mutant": "5e08707b64aaa8c482d706c69d62a6892330f49047e8eb26353391985a776b9b",
+    "namedTest": "GF128 Karatsuba counts: 3 and 9 base products against 4 and 16, with more XOR work",
+    "assertionFailure": true,
+    "retries": 0,
+    "restoredGreen": true
+  },
+  {
+    "name": "four products seen in the browser",
+    "sourceDiff": "diff --git a/src/gf128.ts b/src/gf128.ts\nindex d697a6c..cbfa416 100644\n--- a/src/gf128.ts\n+++ b/src/gf128.ts\n@@ -120,7 +120,7 @@ export function karatsuba(a: bigint, b: bigint, n: number, levels: number, work?\n   const d = karatsuba(a0, b0, h, levels - 1, work);\n   const aSum = x(a0, a1, h, work), bSum = x(b0, b1, h, work);\n   const e = karatsuba(aSum, bSum, h, levels - 1, work);\n-  const middle = x(x(e, c, n, work), d, n, work);\n+  const middle = x(karatsuba(a1, b0, h, levels - 1, work), karatsuba(a0, b1, h, levels - 1, work), n, work);\n   // c·x^n and d occupy disjoint halves, so joining them is placement, not an XOR.\n   const product = x((c << BigInt(n)) | d, middle << H, n, work);\n   trace?.({ a1, a0, b1, b0, aSum, bSum, c, d, e, middle, product });\n",
+    "baseline": "9a83da541cfd6ddcf71b2a4e333c897da0c040d84b2d1b45a6033d82150987ce",
+    "mutant": "5e08707b64aaa8c482d706c69d62a6892330f49047e8eb26353391985a776b9b",
+    "namedTest": "GF128 product and every intermediate independently re-derived at 1 Karatsuba level",
+    "assertionFailure": true,
+    "retries": 0,
+    "restoredGreen": true
+  },
+  {
+    "name": "fold 1 dropped",
+    "sourceDiff": "diff --git a/src/gf128.ts b/src/gf128.ts\nindex d697a6c..0e0bc07 100644\n--- a/src/gf128.ts\n+++ b/src/gf128.ts\n@@ -160,7 +160,7 @@ function words(p: bigint): [bigint, bigint, bigint, bigint] {\n export function reduceAlg4(p: bigint): Reduction {\n   const [X3, X2, X1, X0] = words(p);\n   const A = X3 >> 63n, B = X3 >> 62n, C = X3 >> 57n;\n-  const D = X2 ^ A ^ B ^ C;\n+  const D = X2;\n   const XD = (X3 << 64n) | D;\n   const E = (XD << 1n) & M128, F = (XD << 2n) & M128, G = (XD << 7n) & M128;\n   const H = XD ^ E ^ F ^ G;\n",
+    "baseline": "9a83da541cfd6ddcf71b2a4e333c897da0c040d84b2d1b45a6033d82150987ce",
+    "mutant": "aeb762abb30f14569b348d532017dc500a548d561dfca2407765547ba6add654",
+    "namedTest": "GF128 fold 1 is exercised: inputs whose top word overflows still agree",
+    "assertionFailure": true,
+    "retries": 0,
+    "restoredGreen": true
+  },
+  {
+    "name": "fold 2 shifts by 8 not 7",
+    "sourceDiff": "diff --git a/src/gf128.ts b/src/gf128.ts\nindex d697a6c..ae3bf9b 100644\n--- a/src/gf128.ts\n+++ b/src/gf128.ts\n@@ -162,7 +162,7 @@ export function reduceAlg4(p: bigint): Reduction {\n   const A = X3 >> 63n, B = X3 >> 62n, C = X3 >> 57n;\n   const D = X2 ^ A ^ B ^ C;\n   const XD = (X3 << 64n) | D;\n-  const E = (XD << 1n) & M128, F = (XD << 2n) & M128, G = (XD << 7n) & M128;\n+  const E = (XD << 1n) & M128, F = (XD << 2n) & M128, G = (XD << 8n) & M128;\n   const H = XD ^ E ^ F ^ G;\n   return { X3, X2, X1, X0, A, B, C, D, E, F, G, H, result: ((X1 << 64n) | X0) ^ H };\n }\n",
+    "baseline": "9a83da541cfd6ddcf71b2a4e333c897da0c040d84b2d1b45a6033d82150987ce",
+    "mutant": "1eca2334c5ff315a31ddb08b56de031dc429c4412779d87a231be6ddf5615172",
+    "namedTest": "GF128 Algorithm 4 folds match the independent derivation \\(Test Case 2\\)",
+    "assertionFailure": true,
+    "retries": 0,
+    "restoredGreen": true
+  },
+  {
+    "name": "fold 2 wrong in the browser",
+    "sourceDiff": "diff --git a/src/gf128.ts b/src/gf128.ts\nindex d697a6c..ae3bf9b 100644\n--- a/src/gf128.ts\n+++ b/src/gf128.ts\n@@ -162,7 +162,7 @@ export function reduceAlg4(p: bigint): Reduction {\n   const A = X3 >> 63n, B = X3 >> 62n, C = X3 >> 57n;\n   const D = X2 ^ A ^ B ^ C;\n   const XD = (X3 << 64n) | D;\n-  const E = (XD << 1n) & M128, F = (XD << 2n) & M128, G = (XD << 7n) & M128;\n+  const E = (XD << 1n) & M128, F = (XD << 2n) & M128, G = (XD << 8n) & M128;\n   const H = XD ^ E ^ F ^ G;\n   return { X3, X2, X1, X0, A, B, C, D, E, F, G, H, result: ((X1 << 64n) | X0) ^ H };\n }\n",
+    "baseline": "9a83da541cfd6ddcf71b2a4e333c897da0c040d84b2d1b45a6033d82150987ce",
+    "mutant": "1eca2334c5ff315a31ddb08b56de031dc429c4412779d87a231be6ddf5615172",
+    "namedTest": "GF128 product and every intermediate independently re-derived at 2 Karatsuba levels",
+    "assertionFailure": true,
+    "retries": 0,
+    "restoredGreen": true
+  },
+  {
+    "name": "reflected product not shifted",
+    "sourceDiff": "diff --git a/src/gf128.ts b/src/gf128.ts\nindex d697a6c..c0ca774 100644\n--- a/src/gf128.ts\n+++ b/src/gf128.ts\n@@ -203,7 +203,7 @@ export function mulReflected(a: Block, b: Block, levels = 1): ReflectedTraced {\n   let top!: KaratsubaTrace;\n   const product = karatsuba(blockToInt(a), blockToInt(b), 128, levels, work, (t) => { top = t; });\n   // reflect(a)·reflect(b) = reflect(a·b) >> 1 over 256 bits: the left shift puts it back.\n-  const shifted = product << 1n;\n+  const shifted = product;\n   const reduction = reduceAlg5(shifted);\n   return { product: intToBlock(reduction.result), work, karatsuba: top, reduction, clmul: product, shifted };\n }\n",
+    "baseline": "9a83da541cfd6ddcf71b2a4e333c897da0c040d84b2d1b45a6033d82150987ce",
+    "mutant": "05a4cffe1172964784ac27990ce2975d7bafdc0b12ed4f02adc9644a18be8150",
+    "namedTest": "GF128 Algorithm 5 needs the one-bit left shift \\(Test Case 2\\)",
+    "assertionFailure": true,
+    "retries": 0,
+    "restoredGreen": true
+  },
+  {
+    "name": "R in plain bit order",
+    "sourceDiff": "diff --git a/src/gf128.ts b/src/gf128.ts\nindex d697a6c..348b81c 100644\n--- a/src/gf128.ts\n+++ b/src/gf128.ts\n@@ -24,7 +24,7 @@ export type Block = Uint8Array;\n const M64 = (1n << 64n) - 1n;\n const M128 = (1n << 128n) - 1n;\n /** SP 800-38D §6.3: R = 11100001 || 0^120, i.e. 1 + x + x^2 + x^7 written in GCM's bit order. */\n-export const R = 0xe1n << 120n;\n+export const R = 0x87n;\n \n export const hex128 = (v: bigint): string => v.toString(16).padStart(32, '0');\n export const hex64 = (v: bigint): string => v.toString(16).padStart(16, '0');\n",
+    "baseline": "9a83da541cfd6ddcf71b2a4e333c897da0c040d84b2d1b45a6033d82150987ce",
+    "mutant": "e23430efdd8b62fcc22c26d4f3eb7661797516fd3fb4dd2b99c65bfcf7aa24e6",
+    "namedTest": "GF128 SP 800-38D Algorithm 1: Test Case 2 X1 = C·H and GHASH",
+    "assertionFailure": true,
+    "retries": 0,
+    "restoredGreen": true
+  },
+  {
+    "name": "length block counts bytes",
+    "sourceDiff": "diff --git a/src/gf128.ts b/src/gf128.ts\nindex d697a6c..4c5fe86 100644\n--- a/src/gf128.ts\n+++ b/src/gf128.ts\n@@ -237,7 +237,7 @@ export function ghashWith(mul: Multiplier, h: Block, aad: Uint8Array, ct: Uint8A\n   }\n   const len = new Uint8Array(16), view = new DataView(len.buffer);\n   view.setBigUint64(0, BigInt(aad.length) * 8n, false);\n-  view.setBigUint64(8, BigInt(ct.length) * 8n, false);\n+  view.setBigUint64(8, BigInt(ct.length), false);\n   absorb(len);\n   return { ghash: acc, xs };\n }\n",
+    "baseline": "9a83da541cfd6ddcf71b2a4e333c897da0c040d84b2d1b45a6033d82150987ce",
+    "mutant": "10c98b3c9b8672cdf7e1bdd382b279a63d867417e5e4fb41f4f9b85500f853a3",
+    "namedTest": "GF128 GHASH over Test Case 3 matches the printed GHASH and the node:crypto AES-GCM tag",
+    "assertionFailure": true,
+    "retries": 0,
+    "restoredGreen": true
+  },
+  {
+    "name": "plain-order multiplier secretly reflects",
+    "sourceDiff": "diff --git a/src/gf128.ts b/src/gf128.ts\nindex d697a6c..9b272d2 100644\n--- a/src/gf128.ts\n+++ b/src/gf128.ts\n@@ -214,7 +214,7 @@ export function mulReflected(a: Block, b: Block, levels = 1): ReflectedTraced {\n  * with no reflection. It is still a field — just not GCM's representation.\n  */\n export function mulPlainOrder(a: Block, b: Block): Block {\n-  return intToBlock(reduceAlg4(karatsuba(blockToInt(a), blockToInt(b), 128, 1)).result);\n+  return mulKaratsuba(a, b, 1).product;\n }\n \n export type Multiplier = (a: Block, b: Block) => Block;\n",
+    "baseline": "9a83da541cfd6ddcf71b2a4e333c897da0c040d84b2d1b45a6033d82150987ce",
+    "mutant": "cb3fd247f5b1c11d0a69f24dd5bf62fd4c5de5f88fa08ba11ea91104b532f714",
+    "namedTest": "GF128 negative claim: the plain-order multiplier passes every property check while its tags are rejected",
+    "assertionFailure": true,
+    "retries": 0,
+    "restoredGreen": true
+  },
+  {
+    "name": "naive identity uses the GCM one",
+    "sourceDiff": "diff --git a/src/gf128.ts b/src/gf128.ts\nindex d697a6c..62861c1 100644\n--- a/src/gf128.ts\n+++ b/src/gf128.ts\n@@ -254,7 +254,7 @@ const xorBlock = (a: Block, b: Block): Block => a.map((v, i) => v ^ b[i]);\n  * over XOR, and a·1 = a with \"1\" written the obvious way, 00 … 01.\n  */\n export function naivePropertyChecks(mul: Multiplier, trials: number, random: () => Block): PropertyCheck[] {\n-  const one = intToBlock(1n);\n+  const one = intToBlock(1n << 127n);\n   const counts = { commutative: 0, associative: 0, distributive: 0, identity: 0 };\n   for (let t = 0; t < trials; t++) {\n     const a = random(), b = random(), c = random();\n",
+    "baseline": "9a83da541cfd6ddcf71b2a4e333c897da0c040d84b2d1b45a6033d82150987ce",
+    "mutant": "98f65aed8d9334f9b0b92982d52eb4c6efa082ed36372307ade0d7f2a815c32d",
+    "namedTest": "GF128 negative claim: the plain-order multiplier passes every property check while its tags are rejected",
+    "assertionFailure": true,
+    "retries": 0,
+    "restoredGreen": true
+  },
+  {
+    "name": "calm negative verdict",
+    "sourceDiff": "diff --git a/src/gf128Panel.ts b/src/gf128Panel.ts\nindex 2b74bb7..a52882a 100644\n--- a/src/gf128Panel.ts\n+++ b/src/gf128Panel.ts\n@@ -212,7 +212,7 @@ export function mountGF128Panel(): void {\n       ? '⚠ PASSES EVERY PROPERTY CHECK — AND COMPUTES THE WRONG GHASH. Plain big-endian bit order is still a field, so algebra tests cannot see the mistake; only GCM’s published vectors can.'\n       : propsPass ? 'The plain-order multiplier matched the published values — unexpected.' : 'A property check failed for the plain-order multiplier — unexpected.';\n     out.append(heading);\n-    out.className = propsPass && wrong ? 'gf-alarm' : 'gf-output';\n+    out.className = 'gf-output';\n     out.dataset.verdict = propsPass && wrong ? 'wrong-representation' : 'unexpected';\n     for (const c of plainChecks) line(out, `${c.pass ? '✓' : '⚠'} plain order, ${c.name}: ${c.pass ? 'passes' : 'fails'} on ${c.trials} random triples`, { check: c.name, verdict: c.pass ? 'pass' : 'fail' });\n     const gcmIdentity = gcmChecks[3];\n",
+    "baseline": "9a83da541cfd6ddcf71b2a4e333c897da0c040d84b2d1b45a6033d82150987ce",
+    "mutant": "5c0a6998f1120fc4e03936f705f9552f5e11401b328c178c0ee65657731562cc",
+    "namedTest": "GF128 negative claim: the plain-order multiplier passes every property check while its tags are rejected",
+    "assertionFailure": true,
+    "retries": 0,
+    "restoredGreen": true
+  },
+  {
+    "name": "missing limitation text",
+    "sourceDiff": "diff --git a/src/gf128Panel.ts b/src/gf128Panel.ts\nindex 2b74bb7..98ec03a 100644\n--- a/src/gf128Panel.ts\n+++ b/src/gf128Panel.ts\n@@ -209,7 +209,7 @@ export function mountGF128Panel(): void {\n     const wrong = tc2 !== TC2_GHASH.GHASH && hexEncode(tc3) !== TC3.GHASH && tag !== realTag;\n     const heading = document.createElement('p'); heading.className = 'gf-verdict';\n     heading.textContent = propsPass && wrong\n-      ? '⚠ PASSES EVERY PROPERTY CHECK — AND COMPUTES THE WRONG GHASH. Plain big-endian bit order is still a field, so algebra tests cannot see the mistake; only GCM’s published vectors can.'\n+      ? 'The plain-order multiplier behaves differently. Plain big-endian bit order is still a field, so algebra tests cannot see the mistake; only GCM’s published vectors can.'\n       : propsPass ? 'The plain-order multiplier matched the published values — unexpected.' : 'A property check failed for the plain-order multiplier — unexpected.';\n     out.append(heading);\n     out.className = propsPass && wrong ? 'gf-alarm' : 'gf-output';\n",
+    "baseline": "9a83da541cfd6ddcf71b2a4e333c897da0c040d84b2d1b45a6033d82150987ce",
+    "mutant": "1a8ae34e2a2d18c10a8da1929ff8c75cddcbfebaf01ebdaded399bb55b6258eb",
+    "namedTest": "GF128 negative claim: the plain-order multiplier passes every property check while its tags are rejected",
+    "assertionFailure": true,
+    "retries": 0,
+    "restoredGreen": true
+  },
+  {
+    "name": "stepper shows Z as V",
+    "sourceDiff": "diff --git a/src/gf128Panel.ts b/src/gf128Panel.ts\nindex 2b74bb7..28b96db 100644\n--- a/src/gf128Panel.ts\n+++ b/src/gf128Panel.ts\n@@ -77,7 +77,7 @@ export function mountGF128Panel(): void {\n     el('step').replaceChildren();\n     line(el('step'), `Step ${k}: x${k} = ${s.xBit}. ${s.xBit ? 'Z ← Z ⊕ V.' : 'Z unchanged.'} V ← V >> 1${s.reduced ? ', and the bit shifted out was 1, so V ⊕= R' : ' (the bit shifted out was 0, no reduction)'}.`, { index: String(k) });\n     hexLine(el('step'), `Z after step ${k}`, s.z, 'z');\n-    hexLine(el('step'), `V after step ${k}`, s.v, 'v');\n+    hexLine(el('step'), `V after step ${k}`, s.z, 'v');\n     el<HTMLButtonElement>('step-prev').disabled = k === 0;\n     el<HTMLButtonElement>('step-next').disabled = k === 127;\n   }\n",
+    "baseline": "9a83da541cfd6ddcf71b2a4e333c897da0c040d84b2d1b45a6033d82150987ce",
+    "mutant": "59511c7a783cc9098fbe3ef9f661420aa7a8823beb44f36f5e63799a92c46620",
+    "namedTest": "GF128 schoolbook stepper shows Algorithm 1 Z and V, independently recomputed",
+    "assertionFailure": true,
+    "retries": 0,
+    "restoredGreen": true
+  },
+  {
+    "name": "malformed input accepted",
+    "sourceDiff": "diff --git a/src/gf128.ts b/src/gf128.ts\nindex d697a6c..1e5bc9b 100644\n--- a/src/gf128.ts\n+++ b/src/gf128.ts\n@@ -32,7 +32,7 @@ export const hex256 = (v: bigint): string => v.toString(16).padStart(64, '0');\n \n export function parseBlock(text: string): Block {\n   const h = text.trim().toLowerCase();\n-  if (!/^[0-9a-f]{32}$/.test(h)) throw Error(`A field element is 32 hexadecimal characters; found ${h.length}.`);\n+  if (!/^[0-9a-f]{31,32}$/.test(h)) throw Error(`A field element is 32 hexadecimal characters; found ${h.length}.`);\n   return Uint8Array.from(h.match(/../g)!, (b) => parseInt(b, 16));\n }\n \n",
+    "baseline": "9a83da541cfd6ddcf71b2a4e333c897da0c040d84b2d1b45a6033d82150987ce",
+    "mutant": "c131f89af738effebdb306e4bd1f185c6adc8223c72bf96cae946406f47d7b20",
+    "namedTest": "GF128 malformed input fails closed and retires earlier results",
+    "assertionFailure": true,
+    "retries": 0,
+    "restoredGreen": true
+  }
+]
